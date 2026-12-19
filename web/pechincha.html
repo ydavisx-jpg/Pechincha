@@ -595,7 +595,7 @@
 
 <a class="pular" href="#ofertas">Pular para as ofertas</a>
 <header class="bar">
-  <a class="brand" id="brand" href="#topo" translate="no"><img src="/assets/mascote.png" alt="" onerror="this.remove()">Pechincha</a>
+  <a class="brand" id="brand" href="#topo" translate="no"><img src="assets/mascote.png" alt="" onerror="this.remove()">Pechincha</a>
   <div class="live" id="live"><i></i><span>Ao vivo</span></div>
   <nav class="status so-painel" aria-label="Estado">
     <button class="st" type="button" data-c="coletor"><i></i><span>Coletor</span></button>
@@ -637,7 +637,7 @@
         <div class="fala" id="heroSay"></div>
         <div id="floaters"></div>
         <div class="tilt"><div class="bob">
-          <img class="mascote" id="heroFox" src="/assets/mascote.png" alt="Pechinchinha, a raposa da Pechincha" title="Clique na Pechinchinha" onerror="document.getElementById('heroArt').remove()">
+          <img class="mascote" id="heroFox" src="assets/mascote.png" alt="Pechinchinha, a raposa da Pechincha" title="Clique na Pechinchinha" onerror="document.getElementById('heroArt').remove()">
         </div></div>
       </div>
     </div>
@@ -665,7 +665,7 @@
       <div class="tom-side">
         <div class="fox" id="fox" aria-live="polite">
           <div class="fala show" id="foxSay">Oi, eu sou a Pechinchinha! Liga os cabos que eu começo a caçar.</div>
-          <div class="tilt"><div class="bob"><div class="mirror flip" id="foxMirror"><img id="foxPose" data-pose="aponta" src="/assets/raposa-aponta.png" alt="Pechinchinha" onerror="this.onerror=null;this.src='/assets/mascote.png'"></div></div></div>
+          <div class="tilt"><div class="bob"><div class="mirror flip" id="foxMirror"><img id="foxPose" data-pose="aponta" src="assets/raposa-aponta.png" alt="Pechinchinha" onerror="this.onerror=null;this.src='assets/mascote.png'"></div></div></div>
         </div>
         <div class="ticket">
           <div class="tk-l">Link do túnel</div>
@@ -742,18 +742,18 @@
 <div class="assist" id="assist">
   <div class="fala" id="assistSay" aria-live="polite"></div>
   <button class="assist-bt" id="assistBt" type="button" aria-expanded="false" aria-controls="chat" title="Conversar com a Pechinchinha">
-    <img id="assistImg" src="/assets/raposa-aponta.png" alt="Abrir o chat com a Pechinchinha" onerror="this.onerror=null;this.src='/assets/mascote.png'"><span class="dot"></span>
+    <img id="assistImg" src="assets/raposa-aponta.png" alt="Abrir o chat com a Pechinchinha" onerror="this.onerror=null;this.src='assets/mascote.png'"><span class="dot"></span>
   </button>
 </div>
 <section class="chat" id="chat" role="dialog" aria-label="Chat com a Pechinchinha" hidden>
-  <div class="ch-top"><img src="/assets/mascote.png" alt=""><div><b>Pechinchinha</b><small id="chSub">Pergunte de uma oferta, loja ou cupom</small></div>
+  <div class="ch-top"><img src="assets/mascote.png" alt=""><div><b>Pechinchinha</b><small id="chSub">Pergunte de uma oferta, loja ou cupom</small></div>
     <button class="ch-x" id="chX" type="button" aria-label="Fechar o chat">×</button></div>
   <div class="ch-msgs" id="chMsgs" aria-live="polite"></div>
   <div class="ch-sug" id="chSug"></div>
   <form class="ch-form" id="chForm" autocomplete="off"><input id="chIn" type="text" placeholder="Ex.: air fryer, cupons, até 100…" aria-label="Mensagem"><button type="submit">Enviar</button></form>
 </section>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<div class="apagao" id="apagao" aria-hidden="true"><div class="zz"><img src="/assets/raposa-pensa.png" alt="" onerror="this.remove()"><b>Tudo desligado.</b><span>A Pechinchinha foi tirar um cochilo <i>z z z</i></span></div></div>
+<div class="apagao" id="apagao" aria-hidden="true"><div class="zz"><img src="assets/raposa-pensa.png" alt="" onerror="this.remove()"><b>Tudo desligado.</b><span>A Pechinchinha foi tirar um cochilo <i>z z z</i></span></div></div>
 
 <script>
 const PAINEL=window.MODO==="painel";
@@ -767,7 +767,7 @@ const money=n=>n==null?"":n.toLocaleString("pt-BR",{style:"currency",currency:"B
 // Versão pública com ALERTS_TOKEN: abra o link com ?token=...
 const TOKEN=new URLSearchParams(location.search).get("token")||"";
 const tok=u=>TOKEN&&!PAINEL?u+(u.includes("?")?"&":"?")+"token="+encodeURIComponent(TOKEN):u;
-const ALERTS_URL=PAINEL?"/api/alerts":tok("/alerts?limit=40");
+const ALERTS_URL=PAINEL?"/api/alerts":tok("alerts?limit=40");
 if(PAINEL){$("#live").style.display="none"; $("#foot").textContent="Pechincha · painel local";}
 const set=(s,v)=>{const e=$(s); if(e) e.textContent=v;};
 const norm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
@@ -845,7 +845,7 @@ function parseAlert(a){
   // Loja: pelo link; link encurtado (tidd.ly etc.) usa a "Loja Oficial X" do texto
   const lo=text.match(/loja oficial\s+(?:da |do |de |no |na )?([^\n]{2,30})/i);
   const loja=lojaDe(link)||(lo&&!/^ml$/i.test(lo[1].trim())?lo[1].trim():"")||(lo?"Mercado Livre":"")||hostDe(link);
-  const photo=a.photo?tok("/media/"+encodeURIComponent(String(a.photo).split(/[\\/]/).pop())):"";
+  const photo=a.photo?tok("media/"+encodeURIComponent(String(a.photo).split(/[\\/]/).pop())):"";
   let date=null, time="", hour="";
   try{date=new Date(a.date); if(isNaN(date)) date=null; else {
     time=date.toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
@@ -928,9 +928,9 @@ $$(".tilt").forEach(t=>{
 function heroSay(msg,ms=2800){const s=$("#heroSay"); if(!s) return; s.textContent=msg; s.classList.add("show");
   clearTimeout(heroSayT); heroSayT=setTimeout(()=>s.classList.remove("show"),ms);}
 const heroFox=$("#heroFox");
-const HERO_POSES=["/assets/raposa-danca.png","/assets/raposa-joinha.png","/assets/raposa-sacola.png","/assets/raposa-festa.png"]; let heroI=0, heroT=0;
+const HERO_POSES=["assets/raposa-danca.png","assets/raposa-joinha.png","assets/raposa-sacola.png","assets/raposa-festa.png"]; let heroI=0, heroT=0;
 if(heroFox) heroFox.addEventListener("click",()=>{heroSay(FRASES[fraseI++%FRASES.length]); hop(heroFox);
-  clearTimeout(heroT); heroFox.src=HERO_POSES[heroI++%HERO_POSES.length]; heroT=setTimeout(()=>{heroFox.src="/assets/mascote.png";},2600);});
+  clearTimeout(heroT); heroFox.src=HERO_POSES[heroI++%HERO_POSES.length]; heroT=setTimeout(()=>{heroFox.src="assets/mascote.png";},2600);});
 setTimeout(()=>{ if(scrollY<50) heroSay("Oi! Eu sou a Pechinchinha.",3200); },2200);
 
 /* ---------- 2. CHEGA ---------- */
@@ -1115,10 +1115,10 @@ function cardHTML(d,i,destaque){
 }
 function vazioHTML(tipo){
   if(tipo==="off") return PAINEL
-    ?`<div class="vazio"><img src="/assets/raposa-pensa.png" alt=""><b>O servidor está desligado.</b><span>Sem ele as ofertas não chegam até aqui.</span><button class="btn btn-pri" type="button" data-acao="servidor">Ligar o servidor</button></div>`
-    :`<div class="vazio"><img src="/assets/raposa-pensa.png" alt=""><b>Fora do ar no momento.</b><span>As ofertas voltam assim que a Pechincha estiver no ar.</span></div>`;
+    ?`<div class="vazio"><img src="assets/raposa-pensa.png" alt=""><b>O servidor está desligado.</b><span>Sem ele as ofertas não chegam até aqui.</span><button class="btn btn-pri" type="button" data-acao="servidor">Ligar o servidor</button></div>`
+    :`<div class="vazio"><img src="assets/raposa-pensa.png" alt=""><b>Fora do ar no momento.</b><span>As ofertas voltam assim que a Pechincha estiver no ar.</span></div>`;
   if(tipo==="filtro") return `<div class="vazio"><b>Nenhuma oferta com esses filtros.</b><button class="btn btn-sec" type="button" data-acao="limpar">Limpar filtros</button></div>`;
-  return `<div class="vazio"><img src="/assets/raposa-aponta.png" alt=""><b>Nenhuma oferta ainda.</b><span>Quando uma promoção chegar no grupo, ela aparece aqui.</span></div>`;
+  return `<div class="vazio"><img src="assets/raposa-aponta.png" alt=""><b>Nenhuma oferta ainda.</b><span>Quando uma promoção chegar no grupo, ela aparece aqui.</span></div>`;
 }
 function renderFeed(force){
   if(raspando){feedPendente=true; return;}
@@ -1290,8 +1290,8 @@ async function refreshStatus(){
 }
 
 /* Poses da Pechinchinha (web/assets). Para trocar uma pose, troque o arquivo. */
-const POSES={joinha:"/assets/raposa-joinha.png",danca:"/assets/raposa-danca.png",aponta:"/assets/raposa-aponta.png",
-  sacola:"/assets/raposa-sacola.png",pensa:"/assets/raposa-pensa.png",festa:"/assets/raposa-festa.png"};
+const POSES={joinha:"assets/raposa-joinha.png",danca:"assets/raposa-danca.png",aponta:"assets/raposa-aponta.png",
+  sacola:"assets/raposa-sacola.png",pensa:"assets/raposa-pensa.png",festa:"assets/raposa-festa.png"};
 const POSE_ESPELHADA={aponta:true};   // virada para apontar para os cabos
 const POSES_CLIQUE=["sacola","danca","joinha","festa"]; let cliqueI=0;
 if(PAINEL) Object.values(POSES).forEach(u=>{const i=new Image(); i.src=u;});
@@ -1318,7 +1318,7 @@ function foxSay(msg,pose,ms=2800){
 /* ---------- raposinha do canto: fala curtinho e, no clique, abre o chat ---------- */
 const assist=$("#assist"), assistBt=$("#assistBt"), assistImg=$("#assistImg"), chat=$("#chat");
 let assistT=0, assistPoseT=0;
-const ASSIST_IDLE="/assets/raposa-aponta.png";
+const ASSIST_IDLE="assets/raposa-aponta.png";
 function assistPose(p,ms){
   const u=(typeof POSES!=="undefined"&&POSES[p])||ASSIST_IDLE; clearTimeout(assistPoseT);
   assistImg.src=u; if(ms) assistPoseT=setTimeout(()=>{assistImg.src=ASSIST_IDLE;},ms);
