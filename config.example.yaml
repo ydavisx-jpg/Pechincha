@@ -1,0 +1,52 @@
+# Pechincha — config de EXEMPLO
+# Copie este arquivo para config.yaml e preencha. O config.yaml real nunca vai para o Git.
+# Começa com 1 grupo. Pra adicionar mais fontes, é só copiar um bloco em "groups".
+# É igual SIEM: cada grupo é uma fonte de log, a ferramenta centraliza tudo.
+
+telegram:
+  api_id: 000000            # pegue em https://my.telegram.org/apps
+  api_hash: "SEU_API_HASH"
+  session_name: "promo-central"
+  # Grupo central (seu, privado) pra onde vai o resumo filtrado — opcional
+  central_chat: ""   # ex: "Minhas Promos" ou @seu_canal_privado
+
+groups:
+  - id: "xetdaspromocoes"           # https://t.me/xetdaspromocoes — canal "xet das promoções"
+    name: "xet das promoções"
+  - id: "nintendobarato"            # https://t.me/nintendobarato
+    name: "Nintendo Barato"
+  - id: "ofertasgamer_oficial"      # https://t.me/ofertasgamer_oficial
+    name: "Ofertas Gamer"
+    # - id: ""
+    #   name: "Grupo 2"
+    # - id: ""
+    #   name: "Grupo 3"
+
+# O que a IA fica caçando pra você — pode mudar sem mexer no código
+watch:
+  keywords:
+  - "*"
+max_price_parcelado: 10000
+require_parcelado_for_dualsense: false
+
+# Busca o que passou enquanto o coletor estava desligado (não perde nada
+# no banco), mas só AVISA de verdade (alerts.jsonl + chat central) se for
+# ao vivo. Coisa velha fica só no histórico, sem te interromper.
+catch_up:
+  max_messages: 300
+  max_hours: 24
+  alert_on_catchup: false   # true = volta a avisar também do que já tinha passado
+
+storage:
+  db: "data/messages.db"
+  jsonl: "data/messages.jsonl"
+  alerts: "data/alerts.jsonl"
+  media_dir: "data/media"
+
+# Retenção — pra não explodir o armazenamento
+# Promoção não dura mais que 1 dia, então 2 dias é precaução boa. Mantém 2.
+retention:
+  messages_days: 2      # mensagens comuns: apaga depois de 2 dias
+  alerts_days: 7        # alertas (o que te interessa): guarda 7 dias, texto é leve
+  media_days: 2         # fotos: só baixa foto de alerta, apaga depois de 2 dias
+  download_photo_only_for_alerts: true

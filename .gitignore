@@ -1,0 +1,23 @@
+# Segredos: NUNCA subir
+config.yaml
+*.session
+*.session-journal
+.env
+.env.*
+
+# Dados coletados (mensagens, fotos, banco)
+data/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Versões antigas e backups
+_antigo/
+*.bak
+
+# Sistema
+Thumbs.db
+desktop.ini

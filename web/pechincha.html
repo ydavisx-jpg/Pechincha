@@ -1,0 +1,1721 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pechincha</title>
+<meta name="theme-color" content="#000000">
+<!--MODO-->
+<script>if(localStorage.getItem("pechincha.tema")==="light") document.documentElement.dataset.theme="light";</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+  /* Cores da Pechinchinha: laranja (pelo), roxo (moletom), amarelo (%), creme (peito) */
+  :root{--bg:#000;--ink:#f6f2ec;--mute:#aaa49c;--line:#1d1726;--card:#0c0a10;
+    --acc:#ff7a1a;--acc2:#ffb02e;--gold:#ffc93c;--grape:#2a1645;--grape2:#3d2163;--lilac:#b77dff;--cream:#fff1e0;
+    --ease:cubic-bezier(.2,.7,.2,1);
+    /* superfícies e textos que mudam com o tema */
+    --s1:#0c0a10;--s2:#15101c;--s3:#241d2e;--line2:#2e2638;--ink2:#c8c1b9;--on-acc:#140a00;--acc-soft:rgba(255,122,26,.16);
+    --word:#0d0a12;--flo:rgba(20,12,30,.82);--flo-b:#3d2a55;--halo:rgba(0,0,0,.85);--roxo-a:.75;--t:180ms}
+  [data-theme="light"]{--bg:#fff4ea;--ink:#1f1410;--mute:#7a6358;--line:#f3d9c4;--card:#fff;
+    --s1:#fffaf5;--s2:#ffeadb;--s3:#ffd9bd;--line2:#f0c7a6;--ink2:#5a4036;--acc-soft:rgba(255,122,26,.18);
+    --word:#ffd2ab;--flo:rgba(255,250,245,.92);--flo-b:#ffc89c;--halo:rgba(255,226,200,.85);--roxo-a:.12}
+  /* tema claro puxado pro laranja: brilhos de fundo em laranja no lugar do roxo */
+  [data-theme="light"] .sticky::before{background:radial-gradient(45% 50% at 50% 50%,rgba(255,122,26,.28),transparent 75%)}
+  [data-theme="light"] .glow{background:radial-gradient(circle,rgba(255,122,26,.38),transparent 62%)}
+  [data-theme="light"] .word{-webkit-text-stroke-color:rgba(255,122,26,.35)}
+  [data-theme="light"] .hero::before{background:radial-gradient(38% 55% at 76% 52%,rgba(255,122,26,.34),transparent 70%),
+      radial-gradient(40% 50% at 8% 92%,rgba(255,176,46,.28),transparent 72%),radial-gradient(30% 35% at 40% 8%,rgba(255,201,60,.18),transparent 70%)}
+  [data-theme="light"] .pct.p2{-webkit-text-stroke-color:rgba(255,122,26,.16)}
+  [data-theme="light"] .a:hover{border-color:var(--acc)}
+  [data-theme="light"] .chip-live{background:#ffe1c7;border-color:#ffc08e;color:#7a3300}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{color-scheme:dark;background:var(--bg);scroll-behavior:smooth}
+  [data-theme="light"]{color-scheme:light}
+  [data-theme="light"] body::after{opacity:.03}
+  body{background:var(--bg);color:var(--ink);overflow-x:hidden;
+    font-family:"Archivo","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:80;opacity:.05;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+  body:not(.painel) .so-painel{display:none!important}
+  button{font:inherit;cursor:pointer}
+  a{color:inherit}
+  :focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+  .eyebrow{color:var(--acc);font-size:12px;font-weight:800;letter-spacing:.22em;text-transform:uppercase}
+
+  /* ---------- barra fixa ---------- */
+  .bar{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;align-items:center;gap:14px;
+    padding:18px clamp(16px,3vw,36px);background:linear-gradient(var(--bg) 35%,transparent)}
+  .brand{display:flex;align-items:center;gap:10px;margin-right:auto;font-weight:900;font-size:17px;letter-spacing:-.02em;
+    opacity:0;transition:opacity .5s var(--ease);text-decoration:none}
+  .brand.show{opacity:1}
+  .brand img{width:30px;height:30px;object-fit:contain}
+  .live{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--mute)}
+  .somb{width:40px;height:40px;flex:none;border-radius:50%;border:1px solid var(--line2);background:color-mix(in srgb,var(--s1) 60%,transparent);color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:border-color .25s}
+  .somb:hover{border-color:var(--acc)}
+  .somb svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .somb svg path:first-child{fill:var(--ink)}
+  .somb .xis{display:none}.somb.mudo .xis{display:inline}.somb.mudo .onda{display:none}.somb.mudo svg{opacity:.6}
+  .live i{width:7px;height:7px;border-radius:50%;background:#444}
+  .live.on{color:var(--ink)}
+  .live.on i{background:var(--acc);box-shadow:0 0 10px var(--acc);animation:pulse 2s infinite}
+  @keyframes pulse{50%{opacity:.35}}
+  .status{display:flex;gap:6px}
+  .tema .sol{display:none}[data-theme="light"] .tema .sol{display:inline}[data-theme="light"] .tema .lua{display:none}
+  .tema svg path,.tema svg circle{fill:none!important}
+  .st{display:flex;align-items:center;gap:8px;background:transparent;border:1px solid var(--line2);color:var(--mute);
+    border-radius:999px;padding:9px 14px;font-size:13px;font-weight:700;transition:border-color .3s,color .3s}
+  .st i{width:7px;height:7px;border-radius:50%;background:#444;transition:background .3s,box-shadow .3s}
+  .st.on{color:var(--ink)}
+  .st.on i{background:var(--acc);box-shadow:0 0 10px var(--acc)}
+  .st:hover{border-color:#3d3448}
+  .cta{border:0;border-radius:999px;background:var(--acc);color:#140a00;font-weight:800;font-size:14px;padding:12px 22px;
+    transition:transform .25s var(--ease),background .3s,color .3s,box-shadow .3s}
+  .cta:hover{transform:translateY(-1px)}
+  .cta.off{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px #3d3448}
+
+  /* ---------- 1. início ---------- */
+  .hero{position:relative;min-height:100vh;min-height:100svh;display:grid;place-items:center;
+    padding:110px clamp(18px,5vw,72px) 90px;overflow:hidden}
+  .hero::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(38% 55% at 76% 52%,rgba(255,122,26,.26),transparent 70%),
+      radial-gradient(40% 50% at 8% 92%,rgba(61,33,99,var(--roxo-a)),transparent 72%),
+      radial-gradient(30% 35% at 40% 8%,rgba(255,201,60,.08),transparent 70%)}
+  .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:45vh;pointer-events:none;z-index:0;
+    background:linear-gradient(transparent,color-mix(in srgb,var(--bg) 70%,transparent) 55%,var(--bg))}
+  .pct{position:absolute;font-weight:900;line-height:1;color:transparent;pointer-events:none;user-select:none;
+    -webkit-text-stroke:2px rgba(255,122,26,.12);animation:spin 60s linear infinite}
+  .pct.p1{font-size:52vw;right:-14vw;top:-12vw}
+  .pct.p2{font-size:26vw;left:-6vw;bottom:-8vw;-webkit-text-stroke-color:rgba(183,125,255,.14);animation-duration:80s;animation-direction:reverse}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .hero-in{position:relative;z-index:1;width:100%;max-width:1320px;display:grid;grid-template-columns:1.1fr 1fr;
+    align-items:center;gap:clamp(16px,3vw,48px);will-change:transform,opacity}
+  .hero .eyebrow{display:inline-flex;align-items:center;gap:10px;margin-bottom:22px;opacity:0;transform:translateY(12px);
+    transition:opacity 1s var(--ease) .9s,transform 1s var(--ease) .9s}
+  .name{font-weight:900;font-size:clamp(60px,10.5vw,190px);letter-spacing:-.065em;line-height:.85;
+    display:flex;overflow:hidden;padding:0 .04em .06em 0}
+  .name span{display:inline-block;transform:translateY(105%);transition:transform 1.1s var(--ease)}
+  .name .dot{color:var(--acc)}
+  .lead{max-width:470px;margin:26px 0 0;color:var(--mute);font-size:clamp(16px,1.5vw,19px);line-height:1.5;
+    opacity:0;transform:translateY(12px);transition:opacity 1s var(--ease) 1.1s,transform 1s var(--ease) 1.1s}
+  .hero-cta{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:34px;opacity:0;transform:translateY(12px);
+    transition:opacity 1s var(--ease) 1.3s,transform 1s var(--ease) 1.3s}
+  .cta-big{display:inline-flex;align-items:center;gap:10px;background:var(--acc);color:#140a00;text-decoration:none;
+    font-weight:900;font-size:17px;padding:18px 28px;border-radius:999px;box-shadow:0 14px 40px rgba(255,122,26,.35);
+    transition:transform .25s var(--ease),box-shadow .25s}
+  .cta-big:hover{transform:translateY(-2px);box-shadow:0 18px 50px rgba(255,122,26,.5)}
+  .chip-live{display:inline-flex;align-items:center;gap:9px;padding:12px 16px;border-radius:999px;
+    background:rgba(61,33,99,.55);border:1px solid #4a2c74;color:var(--cream);font-size:14px;font-weight:700}
+  .chip-live i{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold);animation:pulse 2s infinite}
+  /* busca e números do início */
+  .hero-busca{display:flex;align-items:center;gap:8px;max-width:520px;margin-top:28px;padding:6px 6px 6px 16px;border-radius:999px;
+    background:color-mix(in srgb,var(--s1) 80%,transparent);border:1px solid var(--line2);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    opacity:0;transform:translateY(12px);transition:opacity 1s var(--ease) 1.2s,transform 1s var(--ease) 1.2s,border-color .2s,box-shadow .2s}
+  .hero-busca:focus-within{border-color:var(--acc);box-shadow:0 0 0 4px var(--acc-soft)}
+  .hero-busca svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round}
+  .hero-busca input{flex:1;min-width:0;height:44px;border:0;background:none;color:var(--ink);font:inherit;font-size:16px;outline:none}
+  .hero-busca input::placeholder{color:var(--mute)}
+  .hero-busca button{height:44px;padding:0 20px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:800;font-size:15px}
+  .hero-busca button:hover{background:var(--acc);color:var(--on-acc)}
+  .hero-cta{margin-top:18px!important}
+  .hero-nums{display:grid;grid-template-columns:repeat(4,auto);justify-content:start;gap:10px 28px;margin-top:30px;padding-top:20px;border-top:1px solid var(--line2);max-width:640px;
+    opacity:0;transform:translateY(12px);transition:opacity 1s var(--ease) 1.5s,transform 1s var(--ease) 1.5s}
+  .hero-nums div{display:flex;flex-direction:column-reverse;gap:2px}
+  .hero-nums dt{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
+  .hero-nums dd{font-size:26px;font-weight:900;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1}
+  .hero-nums dd.acc{color:var(--acc)}
+  .ready .hero-busca,.ready .hero-nums{opacity:1;transform:none}
+  @media (max-width:900px){.hero-busca,.hero-nums{margin-left:auto;margin-right:auto}.hero-nums{justify-content:center;text-align:left}}
+  @media (max-width:600px){.hero-busca button{padding:0 14px}.hero-nums{grid-template-columns:repeat(2,auto);justify-content:center;gap:14px 36px}.hero-nums dd{font-size:22px}}
+  /* tela grande: a raposa cresce junto (sem passar da altura da tela) */
+  @media (min-width:1700px){.hero-in{max-width:1640px}.mascote{max-height:96vh}}
+  .ready .name span{transform:none}
+  .ready .hero .eyebrow,.ready .lead,.ready .hero-cta{opacity:1;transform:none}
+
+  /* Pechinchinha viva: segue o mouse, flutua, pula ao clicar */
+  .hero-art{position:relative;display:grid;place-items:center;will-change:transform}
+  .hero-art .tilt{position:relative;z-index:2}   /* raposa na frente dos cartões */
+  .tilt{transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .35s var(--ease)}
+  .bob{animation:bob 5s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-12px) scale(1.01,.99)}}
+  .mascote{display:block;width:150%;max-width:none;margin:0 -25%;max-height:108vh;object-fit:contain;cursor:pointer;opacity:0;
+    transform:translateY(60px) scale(.92);transition:opacity 1.2s var(--ease) .35s,transform 1.4s var(--ease) .35s}
+  .ready .mascote{opacity:1;transform:none}
+  .hop{animation:hop .8s var(--ease)!important}
+  @keyframes hop{0%{transform:none}25%{transform:translateY(-28px) rotate(-6deg) scale(1.05,.95)}
+    55%{transform:translateY(0) rotate(3deg) scale(.97,1.03)}75%{transform:rotate(-1deg)}100%{transform:none}}
+  .fala{position:absolute;z-index:4;width:max-content;max-width:240px;background:var(--cream);color:var(--grape);
+    font-weight:800;font-size:15px;line-height:1.3;padding:12px 16px;border-radius:18px 18px 18px 4px;
+    box-shadow:0 12px 30px rgba(0,0,0,.5);opacity:0;transform:scale(.8) translateY(10px);transform-origin:0 100%;
+    transition:opacity .3s var(--ease),transform .4s var(--ease);pointer-events:none}
+  .fala.show{opacity:1;transform:none}
+  .hero-art .fala{left:auto;right:0;top:2%;border-radius:18px 18px 4px 18px;transform-origin:100% 100%}
+  /* cartõezinhos de oferta flutuando em volta da raposa (alertas reais) */
+  .flo{position:absolute;z-index:1;display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border-radius:18px;
+    background:var(--flo);border:1px solid var(--flo-b);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    box-shadow:0 16px 40px rgba(0,0,0,.5);cursor:pointer;text-decoration:none;opacity:0;
+    transition:opacity .8s var(--ease),border-color .3s;animation:flo 6s ease-in-out infinite}
+  .ready .flo{opacity:1}
+  .flo:hover{border-color:var(--acc)}
+  .flo img{width:46px;height:46px;border-radius:12px;object-fit:cover}
+  .flo b{display:block;font-size:17px;font-weight:900;color:var(--acc);letter-spacing:-.02em}
+  .flo small{display:block;font-size:11px;color:var(--mute);max-width:92px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .flo em{font-style:normal;font-size:12px;font-weight:900;background:var(--gold);color:var(--grape);border-radius:999px;padding:3px 7px}
+  .flo.f1{right:-12%;top:20%;animation-delay:-1s}
+  .flo.f2{right:-14%;top:56%;animation-delay:-3s}
+  .flo.f3{left:-24%;bottom:12%;animation-delay:-4.5s}
+  @keyframes flo{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-14px) rotate(1.5deg)}}
+  .hint{position:absolute;z-index:1;left:50%;bottom:26px;transform:translateX(-50%);font-size:12px;font-weight:700;letter-spacing:.2em;
+    text-transform:uppercase;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:10px}
+  .hint::after{content:"";width:1px;height:38px;background:linear-gradient(var(--acc),transparent);animation:drop 1.8s var(--ease) infinite}
+  @keyframes drop{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}
+    51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+  @media (max-width:900px){
+    .hero-in{grid-template-columns:1fr;text-align:center}
+    .hero-in>*{min-width:0}
+    .hero-art{order:-1}.mascote{width:auto;max-width:88vw;max-height:44vh;margin:0 auto}
+    .name{justify-content:center;font-size:clamp(52px,15vw,140px)}.lead{margin:20px auto 0}
+    .hero-cta{justify-content:center}.flo.f3{display:none}
+    /* no celular os cartõezinhos vão pros cantos de baixo, longe do rosto da raposa */
+    .flo{padding:6px 10px 6px 6px;gap:8px}.flo img{width:34px;height:34px;border-radius:9px}.flo b{font-size:14px}.flo small{max-width:74px}
+    .hero-art .fala{left:auto;right:0;top:0;max-width:190px;border-radius:18px 18px 4px 18px;transform-origin:100% 100%}
+    .flo.f1{left:0;right:auto;top:auto;bottom:2%}.flo.f2{right:0;top:auto;bottom:-6%}}
+
+  /* ---------- 2. CHEGA (presa na tela) ---------- */
+  #stage{position:relative;height:260vh}
+  /* linha de luz da passagem tomadas -> CHEGA (mesma da entrada das tomadas), aberta pela rolagem */
+  #stage::before{content:"";position:absolute;z-index:3;left:50%;top:0;width:min(1100px,86vw);height:2px;border-radius:2px;pointer-events:none;
+    background:linear-gradient(90deg,transparent,var(--acc) 22%,#a46cf0 50%,#f5c84c 78%,transparent);
+    box-shadow:0 0 18px rgba(255,122,26,.45),0 0 42px rgba(164,108,240,.3);
+    transform:translateX(-50%) scaleX(var(--q,1));opacity:var(--q,1)}
+  .sticky{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:grid;place-items:center}
+  .sticky::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(45% 50% at 50% 50%,rgba(61,33,99,.45),transparent 75%)}
+  .sticky::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 50%,transparent 55%,var(--bg) 100%)}
+  .word{position:absolute;left:50%;top:50%;font-weight:900;font-size:clamp(110px,25vw,440px);letter-spacing:-.065em;line-height:.8;
+    white-space:nowrap;color:var(--word);-webkit-text-stroke:1.5px rgba(255,122,26,.16);transform:translate(-50%,-50%);
+    will-change:transform;pointer-events:none;user-select:none}
+  .glow{position:absolute;width:80vmin;height:80vmin;border-radius:50%;opacity:0;
+    background:radial-gradient(circle,rgba(255,122,26,.25),transparent 62%);will-change:opacity,transform}
+  .scene{position:relative;width:min(520px,88vw);z-index:2;will-change:transform}
+  .scene::before{content:"";position:absolute;inset:-60px;border-radius:80px;pointer-events:none;
+    background:radial-gradient(closest-side,var(--halo),transparent)}
+  .card{position:relative;background:var(--card);border-radius:28px;overflow:hidden;opacity:0;will-change:clip-path,opacity}
+  .cover{position:absolute;inset:0;background:var(--s2);z-index:2;pointer-events:none;will-change:opacity}
+  .card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;
+    box-shadow:inset 0 0 0 1.5px var(--acc);opacity:var(--a3,0)}
+  .photo{position:relative;aspect-ratio:16/11;overflow:hidden;background:radial-gradient(120% 90% at 30% 20%,#2a1645,#07050a 70%)}
+  .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.3);will-change:transform}
+  .photo .off{position:absolute;right:16px;bottom:16px;background:var(--acc);color:#140a00;font-weight:900;font-size:clamp(30px,4.4vw,46px);
+    letter-spacing:-.05em;line-height:1;border-radius:16px;padding:8px 14px;opacity:0;will-change:transform,opacity}
+  .body{padding:22px 24px 24px}
+  .tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--grape);
+    background:var(--gold);border-radius:999px;padding:6px 11px;margin-bottom:14px;opacity:0}
+  .title{font-size:clamp(18px,2.1vw,22px);font-weight:700;line-height:1.25;letter-spacing:-.01em}
+  .prices{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 14px;margin-top:16px;opacity:0}
+  .now{font-size:clamp(42px,6vw,66px);font-weight:900;letter-spacing:-.045em;color:var(--acc);line-height:1;font-variant-numeric:tabular-nums}
+  .old{color:var(--mute);text-decoration:line-through;font-size:17px}
+  .meta{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px;padding-top:16px;
+    border-top:1px solid var(--line);font-size:13px;color:var(--mute);opacity:0}
+  .meta a{color:var(--ink);text-decoration:none;font-weight:800}
+  .meta a:hover{color:var(--acc)}
+  .pill{position:absolute;left:50%;top:50%;z-index:3;width:min(420px,84vw);height:72px;border-radius:36px;background:var(--s2);box-shadow:0 0 0 1px var(--line);
+    display:flex;align-items:center;gap:14px;padding:0 20px 0 12px;opacity:0;will-change:transform,opacity}
+  .pill .av{flex:none;width:48px;height:48px;border-radius:50%;background:var(--acc);display:grid;place-items:center}
+  .pill .av svg{width:22px;height:22px;fill:#140a00}
+  .pill .tx{min-width:0;flex:1}
+  .pill .from{font-size:13px;color:var(--mute);font-weight:700}
+  .pill .msg{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pill .when{font-size:13px;color:var(--mute)}
+  .card{box-shadow:0 0 0 1px var(--line)}
+  .rail{position:absolute;right:clamp(16px,3vw,36px);top:50%;width:2px;height:28vh;margin-top:-14vh;background:var(--line);border-radius:2px;overflow:hidden;z-index:4}
+  .rail i{display:block;width:100%;height:100%;background:var(--acc);transform-origin:top;transform:scaleY(0)}
+
+  /* ---------- 3. ofertas ---------- */
+  .ticker{padding:8vh 0 4vh;overflow:hidden}
+  .ticker .row{width:112vw;margin-left:-6vw;overflow:hidden;white-space:nowrap;padding:18px 0}
+  .ticker .row.a{background:var(--acc);color:#140a00;transform:rotate(-3deg)}
+  .ticker .row.b{background:var(--grape);color:var(--cream);transform:rotate(2deg);margin-top:-14px}
+  .ticker .track{display:inline-flex;align-items:center;gap:36px;padding-right:36px;animation:mq 50s linear infinite}
+  .ticker .row.b .track{animation-direction:reverse}
+  .ticker .row:hover .track{animation-play-state:paused}
+  @keyframes mq{to{transform:translateX(-50%)}}
+  .ticker .it{font-size:clamp(30px,4.6vw,72px);font-weight:900;letter-spacing:-.04em;line-height:1}
+  .ticker .it em{font-style:normal;margin-left:.3em}
+  .ticker .row.b .it em{color:var(--acc)}
+  .ticker .it i{font-style:normal;font-size:.5em;vertical-align:.45em;margin-left:.3em;padding:.12em .4em;border-radius:999px}
+  .ticker .row.a .it i{background:var(--grape);color:var(--gold)}
+  .ticker .row.b .it i{background:var(--gold);color:var(--grape)}
+  .ticker .sep{font-size:clamp(22px,3vw,44px);opacity:.6}
+  .sec{max-width:1280px;margin:0 auto;padding:10vh clamp(18px,5vw,72px) 14vh}
+  .feedhead{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:48px}
+  .feedhead h2{font-size:clamp(44px,7.4vw,118px);font-weight:900;letter-spacing:-.055em;line-height:.88;max-width:11ch}
+  .feedhead h2 span{color:var(--acc)}
+  .feedhead .count{color:var(--mute);font-size:14px;white-space:nowrap}
+  .fh-r{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:flex-end}
+  .buscar{border:1px solid #4a2c74;border-radius:999px;background:var(--grape);color:var(--cream);font-weight:800;font-size:14px;
+    padding:11px 18px;cursor:pointer;transition:background .25s,border-color .25s,opacity .25s}
+  .buscar:hover:not(:disabled){background:var(--grape2);border-color:var(--lilac)}
+  .buscar:disabled{opacity:.5;cursor:default}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;grid-auto-flow:dense}
+  .a{background:var(--s1);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;min-width:0;
+    transition:border-color var(--t) var(--ease),transform var(--t) var(--ease),box-shadow var(--t) var(--ease)}
+  .a:hover{border-color:var(--line2);transform:translateY(-2px)}
+  .a.novo{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
+  .a .ph{position:relative;aspect-ratio:16/10;overflow:hidden;background:var(--s2)}
+  /* raspadão: as promoções novas chegam empilhadas debaixo de uma cartela grande; raspou, elas se organizam */
+  .grid{position:relative}
+  .a{position:relative}
+  .a.pilha{transition:none!important;opacity:1!important;box-shadow:0 30px 60px rgba(0,0,0,.6);pointer-events:none}
+  .a.voa{transition:transform .8s cubic-bezier(.2,.9,.25,1.12),box-shadow .8s!important}
+  .raspadao{position:absolute;z-index:60;transform:translate(-50%,-50%);border-radius:34px;
+    box-shadow:0 40px 90px rgba(0,0,0,.65),0 0 0 2px rgba(255,201,60,.4),0 0 80px rgba(255,122,26,.25);
+    transition:box-shadow .2s,opacity .55s var(--ease),scale .55s var(--ease);animation:convida 2.6s ease-in-out infinite}
+  .raspadao canvas{display:block;width:100%;height:100%;border-radius:inherit;touch-action:none;
+    cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Ccircle cx='20' cy='20' r='16' fill='%23ffc93c' stroke='%23a8730a' stroke-width='3'/%3E%3Ctext x='20' y='26' font-size='17' font-weight='900' text-anchor='middle' fill='%232a1645' font-family='Arial'%3E%25%3C/text%3E%3C/svg%3E") 20 20,grab}
+  .raspadao.apertado{animation:aperta .08s linear infinite alternate;
+    box-shadow:0 12px 26px rgba(0,0,0,.6),0 0 0 2px rgba(255,201,60,.7),0 0 40px rgba(255,122,26,.35)}
+  .raspadao.fim{opacity:0;scale:1.15;pointer-events:none;animation:none}
+  @keyframes convida{0%,100%{transform:translate(-50%,-50%) rotate(-1.2deg)}50%{transform:translate(-50%,-52%) rotate(1.2deg)}}
+  @keyframes aperta{from{transform:translate(-50%,-50%) scale(.955) rotate(-.6deg)}to{transform:translate(-49.6%,-50%) scale(.95) rotate(.6deg)}}
+  .lasca{position:absolute;z-index:61;width:7px;height:4px;border-radius:2px;pointer-events:none;background:var(--gold);
+    animation:lasca .65s ease-out forwards}
+  @keyframes lasca{to{transform:translate(var(--dx),var(--dy)) rotate(280deg);opacity:0}}
+  .a .ph img{width:100%;height:100%;object-fit:cover;transition:transform .5s var(--ease)}
+  .a:hover .ph img{transform:scale(1.03)}
+  .selo{display:inline-block;font-size:13px;font-weight:800;background:var(--gold);color:var(--grape);border-radius:6px;padding:3px 7px;font-variant-numeric:tabular-nums}
+  .a .ph .selo{position:absolute;left:12px;top:12px}
+  .a .b{display:flex;flex-direction:column;gap:8px;flex:1;padding:14px 16px 16px}
+  .a .top{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:var(--mute)}
+  .a .loja{font-weight:700;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .a .when{white-space:nowrap}
+  .a .loja .grp{font-style:normal;font-weight:600;color:var(--mute)}
+  .a .t{font-size:15px;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .a .p{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin-top:2px}
+  .a .n{font-size:24px;font-weight:800;color:var(--acc);letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
+  .a s{color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+  .a .m{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
+  .a .m .btn{flex:1 1 auto}
+  @media (min-width:900px){
+    .a.big{grid-column:span 2;grid-row:span 2}
+    .a.big .ph{aspect-ratio:auto;flex:1;min-height:280px}
+    .a.big .b{flex:0 0 auto}
+    .a.big .t{font-size:22px;-webkit-line-clamp:3;line-clamp:3}
+    .a.big .n{font-size:40px}}
+  .a.sk{pointer-events:none}
+  .sk .ph,.sk .ln{background:linear-gradient(90deg,var(--s2) 25%,var(--s3) 50%,var(--s2) 75%);background-size:200% 100%;animation:brilho 1.3s linear infinite}
+  .sk .ln{height:12px;border-radius:6px}
+  @keyframes brilho{to{background-position:-200% 0}}
+  .vazio{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:48px 20px;
+    border:1px dashed var(--line2);border-radius:16px;color:var(--ink2)}
+  .vazio img{width:96px;height:96px;object-fit:contain}
+  .vazio b{font-size:17px;color:var(--ink)}
+  /* botões */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 14px;border-radius:8px;
+    font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap;border:0;transition:background var(--t),border-color var(--t),color var(--t)}
+  .btn-pri{background:var(--acc);color:var(--on-acc)}
+  .btn-pri:hover{background:#ff913f}
+  .btn-sec{background:var(--s2);border:1px solid var(--line);color:var(--ink)}
+  .btn-sec:hover{border-color:var(--line2)}
+  .btn-sm{height:32px;padding:0 12px;font-size:13px}
+  .btn code{font:600 12px/1 ui-monospace,Consolas,monospace;padding:3px 6px;border-radius:5px;background:var(--s3);color:var(--ink)}
+  /* filtros */
+  .filtros{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:-20px 0 20px}
+  .busca{position:relative}
+  .busca input{height:36px;width:min(280px,70vw);padding:0 40px 0 34px;border-radius:8px;border:1px solid var(--line);
+    background:var(--s1);color:var(--ink);font:inherit;font-size:14px;transition:border-color var(--t),box-shadow var(--t)}
+  .busca input::placeholder{color:var(--mute)}
+  .busca input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
+  .busca svg{position:absolute;left:10px;top:50%;translate:0 -50%;width:16px;height:16px;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round}
+  .busca kbd{position:absolute;right:8px;top:50%;translate:0 -50%;font:600 11px/1 ui-monospace,Consolas,monospace;padding:3px 6px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;color:var(--ink2)}
+  .seg{display:flex;gap:2px;padding:3px;background:var(--s1);border:1px solid var(--line);border-radius:8px}
+  .seg button{height:28px;padding:0 10px;border:0;border-radius:6px;background:none;font-size:13px;font-weight:600;color:var(--ink2);white-space:nowrap;transition:background var(--t),color var(--t)}
+  .seg button:hover{color:var(--ink)}
+  .seg button[aria-pressed="true"]{background:var(--s3);color:var(--ink)}
+  .sel{height:36px;padding:0 30px 0 10px;border-radius:8px;border:1px solid var(--line);background-color:var(--s1);color:var(--ink);
+    font:inherit;font-size:13px;font-weight:600;appearance:none;-webkit-appearance:none;cursor:pointer;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238f8796' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 10px center}
+  .sel option{background:var(--s1);color:var(--ink)}
+  .sel:focus{outline:none;border-color:var(--acc)}
+  @media (max-width:600px){.filtros{margin-top:-28px}.busca,.busca input{width:100%}}
+
+  /* ---------- 2. tomadas: régua com cabos grossos (só no painel) ---------- */
+  .tomadas{position:relative;max-width:none;margin:0;padding:76px clamp(14px,2.2vw,36px) 8vh}
+  /* título na mesma margem esquerda do palco */
+  .tom-head{max-width:none;margin:0;padding:0 4px}
+  .tom-head p:last-child{margin-top:8px}
+  .tomadas::before{content:"";position:absolute;z-index:-1;left:50%;top:-30vh;width:100vw;height:90vh;transform:translateX(-50%);pointer-events:none;
+    background:radial-gradient(50% 45% at 50% 30%,rgba(61,33,99,.55),transparent 70%),radial-gradient(30% 25% at 50% 30%,rgba(255,122,26,.14),transparent 70%);
+    opacity:var(--p,1)}
+  /* passagem do início pras tomadas: uma linha de luz (laranja → roxo → amarelo, as cores dos cabos) que abre conforme rola */
+  .tomadas::after{content:"";position:absolute;left:50%;top:18px;width:min(1100px,86vw);height:2px;border-radius:2px;pointer-events:none;
+    transform:translateX(-50%) scaleX(var(--p,1));opacity:var(--p,1);
+    background:linear-gradient(90deg,transparent,#ff7a1a 20%,#b77dff 50%,#ffc93c 80%,transparent);
+    box-shadow:0 0 24px rgba(255,122,26,.55),0 0 60px rgba(183,125,255,.35)}
+  .tom-head h2{font-size:clamp(36px,4.4vw,68px);font-weight:900;letter-spacing:-.05em;line-height:.9;margin-top:10px}
+  .tom-head p{color:var(--mute);font-size:15px;max-width:440px;line-height:1.45}
+  .tom-grid{display:grid;grid-template-columns:1fr clamp(250px,20vw,320px);gap:clamp(16px,2vw,32px);align-items:center;margin-top:22px}
+  /* o palco cabe na tela junto com o título: altura da janela menos barra e cabeçalho */
+  .tom-stage{position:relative;height:clamp(440px,calc(100vh - 340px),640px);min-height:0;user-select:none;-webkit-user-select:none;touch-action:pan-y;border-radius:36px;overflow:hidden;
+    background:radial-gradient(60% 50% at 30% 50%,rgba(61,33,99,.5),transparent 75%),linear-gradient(#0d0912,#120c1b);border:1px solid #2a1f38}
+  .tom-stage::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;
+    background-image:radial-gradient(rgba(255,241,224,.08) 1px,transparent 1px);background-size:22px 22px}
+  .cables{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+  .cables .rope{fill:none;stroke:var(--c);stroke-width:28;stroke-linecap:round;opacity:.55;transition:opacity .4s}
+  .cables .shine{fill:none;stroke:rgba(255,255,255,.28);stroke-width:6;stroke-linecap:round;transform:translate(-3px,-5px)}
+  .cables .volt{fill:none;stroke:var(--cream);stroke-width:6;stroke-linecap:round;stroke-dasharray:8 36;opacity:0;
+    transition:opacity .4s;animation:volt .9s linear infinite}
+  .cables g.on .rope{opacity:1}
+  .cables g.on .volt{opacity:.9}
+  @keyframes volt{to{stroke-dashoffset:-44}}
+  .regua{position:absolute;left:24px;top:20px;bottom:20px;width:clamp(230px,17vw,280px);z-index:1;border-radius:44px;
+    background:linear-gradient(180deg,var(--grape2),var(--grape));border:1px solid #4a2c74;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 30px 80px rgba(42,22,69,.5);
+    display:flex;flex-direction:column;justify-content:space-around;align-items:center;padding:26px 0}
+  .regua::before{content:"";position:absolute;left:50%;top:12px;width:46px;height:6px;margin-left:-23px;border-radius:3px;background:rgba(0,0,0,.35)}
+  .slot{display:flex;flex-direction:column;align-items:center;gap:10px}
+  .slot .lbl{display:flex;align-items:center;gap:8px;font-weight:800;font-size:19px;color:var(--cream);white-space:nowrap}
+  .slot .lbl i{width:9px;height:9px;border-radius:50%;background:#1a0d2b;box-shadow:inset 0 1px 2px #000;transition:background .3s,box-shadow .3s}
+  .slot .lbl span{color:rgba(255,241,224,.5);font-weight:700;font-size:13px}
+  .slot.on .lbl i{background:var(--c);box-shadow:0 0 12px var(--c)}
+  .slot.on .lbl span{color:var(--c)}
+  /* 3 tomadas + nomes cabem na régua: (altura do palco - margens) / 3 - espaço do nome */
+  .sock{position:relative;width:min(clamp(100px,9vw,150px),calc((100vh - 432px) / 3 - 44px));min-width:80px;aspect-ratio:1;border-radius:42px;background:#1a0d2b;
+    border:3px solid color-mix(in srgb,var(--c) 40%,#2a1f38);transform:rotate(90deg);transition:border-color .3s,box-shadow .5s,scale .3s var(--ease)}
+  .sock::before{content:"";position:absolute;inset:14%;border-radius:50%;background:#22123a;box-shadow:inset 0 2px 8px #000}
+  .sock i{position:absolute;width:12%;aspect-ratio:1;border-radius:50%;background:#000;box-shadow:inset 0 1px 2px #5a3d80}
+  .sock i:nth-child(1){left:31%;top:44%}
+  .sock i:nth-child(2){right:31%;top:44%}
+  .sock i:nth-child(3){left:44%;top:63%}
+  .slot.near .sock{border-color:var(--c);scale:1.1;box-shadow:0 0 40px color-mix(in srgb,var(--c) 45%,transparent)}
+  .slot.wait .sock{animation:sockwait 1s ease-in-out infinite}
+  @keyframes sockwait{50%{border-color:var(--c);box-shadow:0 0 34px color-mix(in srgb,var(--c) 45%,transparent)}}
+  .slot.on .sock{border-color:var(--c);box-shadow:0 0 0 7px color-mix(in srgb,var(--c) 14%,transparent),0 0 70px color-mix(in srgb,var(--c) 50%,transparent)}
+  .slot.nope .sock{animation:nope .45s}
+  @keyframes nope{20%,60%{translate:0 -8px}40%,80%{translate:0 8px}}
+  .plug{position:absolute;left:0;top:0;width:196px;height:108px;transform-origin:0 50%;border:0;background:none;padding:0;cursor:grab;
+    touch-action:none;z-index:3;will-change:transform;transition:scale .2s var(--ease)}
+  .plug:hover{scale:1.06}
+  .plug.drag{cursor:grabbing;scale:1.1}
+  .plug:focus{outline:none}
+  .plug:focus-visible .pb{outline:2px solid var(--c);outline-offset:3px}
+  .plug .pins{position:absolute;left:0;top:50%;height:62px;margin-top:-31px;width:40px;display:flex;
+    flex-direction:column;justify-content:space-between;transition:opacity .2s}
+  .plug .pins i{width:40px;height:14px;border-radius:3px;background:linear-gradient(#8a8a8a,#f0f0f0,#8a8a8a)}
+  .plug.in .pins{opacity:0}
+  .plug .pb{position:absolute;left:38px;top:0;width:158px;height:108px;border-radius:24px 44px 44px 24px;
+    background:linear-gradient(90deg,#2b1d3b,#1a1124);border:3px solid var(--c);box-shadow:0 14px 30px rgba(0,0,0,.6)}
+  .plug .pb::before,.plug .pb::after{content:"";position:absolute;top:50%;width:6px;height:38px;margin-top:-19px;border-radius:3px;background:var(--c)}
+  .plug .pb::before{left:38px;opacity:.75}
+  .plug .pb::after{left:53px;opacity:.4}
+  .spark{position:absolute;z-index:4;width:8px;height:8px;border-radius:50%;pointer-events:none;background:var(--c);
+    box-shadow:0 0 10px var(--c);animation:spark .7s var(--ease) forwards}
+  @keyframes spark{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+  /* etiqueta presa a cada cabo: o que aquela parte está fazendo agora */
+  .cabo-info{position:absolute;left:0;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;
+    background:rgba(13,9,18,.82);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);color:var(--cream);
+    font-size:13px;font-weight:700;white-space:nowrap;pointer-events:none;will-change:transform;transition:opacity .3s,border-color .3s}
+  .cabo-info i{width:8px;height:8px;border-radius:50%;background:#4a3d5c;flex:none}
+  .cabo-info b{color:var(--c);font-weight:900}
+  .cabo-info span{color:rgba(255,241,224,.65);font-weight:600}
+  .cabo-info.on i{background:var(--c);box-shadow:0 0 10px var(--c)}
+  .cabo-info.off{opacity:.75}
+  @media (max-width:700px){.cabo-info{display:none}}
+  /* tela baixa: a raposa grande sai daqui (a do canto assume) pra caber link e alavanca */
+  @media (min-width:901px) and (max-height:840px){.tom-side .fox{display:none}}
+  .tom-side{display:flex;flex-direction:column;gap:14px}
+  .fox{position:relative;width:100%;max-width:min(200px,calc(100vh - 690px));min-width:150px;margin:0 auto}
+  .fox .fala{left:auto;right:0;bottom:92%;top:auto;border-radius:18px 18px 4px 18px;transform-origin:100% 100%;max-width:280px}
+  .fox img{display:block;width:100%;cursor:pointer}
+  .mirror.flip{transform:scaleX(-1)}
+  #foxPose{animation:posein .45s var(--ease)}
+  @keyframes posein{from{opacity:.4;transform:scale(.94) translateY(8px)}}
+  .ticket{background:linear-gradient(135deg,var(--grape2),var(--grape));border:1px solid #4a2c74;border-radius:24px;padding:20px 22px}
+  .ticket .tk-l{font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+  .ticket .turl{font-size:18px;font-weight:800;line-height:1.25;margin-top:8px;word-break:break-all;color:var(--cream)}
+  .ticket .turl .dom{color:rgba(255,241,224,.5)}
+  .ticket .turl.nourl{color:rgba(255,241,224,.45)}
+  .tk-copy{margin-top:14px;border:0;border-radius:999px;background:var(--acc);color:#140a00;font-weight:900;font-size:14px;padding:12px 18px}
+  .tk-copy:disabled{opacity:.35;cursor:default}
+  .tk-bts{display:flex;gap:10px;align-items:center;margin-top:14px}.tk-bts .tk-copy{margin-top:0}
+  .tk-olho{border:1px solid #5a3a88;border-radius:999px;background:transparent;color:var(--cream);font-weight:800;font-size:14px;padding:11px 16px;cursor:pointer}
+  .tk-olho:hover{border-color:var(--lilac)}
+  .ticket .turl .mask{letter-spacing:.12em;color:rgba(255,241,224,.75)}
+  /* alavanca: puxe pra baixo desliga tudo, empurre pra cima liga tudo */
+  .alavanca{position:relative;display:flex;align-items:center;gap:18px;background:linear-gradient(135deg,#1c1129,#120b1b);
+    border:1px solid #3a2656;border-radius:24px;padding:16px 20px;user-select:none;-webkit-user-select:none;touch-action:none;outline:none}
+  .alavanca:focus-visible{box-shadow:0 0 0 2px var(--acc)}
+  .al-caixa{position:relative;flex:none;width:74px;height:150px;border-radius:20px;background:#0b0710;border:1px solid #2e1f44;
+    box-shadow:inset 0 4px 14px rgba(0,0,0,.8)}
+  .al-caixa::before{content:"";position:absolute;left:50%;top:16px;bottom:16px;width:12px;margin-left:-6px;border-radius:6px;background:#000;
+    box-shadow:inset 0 1px 3px rgba(255,255,255,.08)}
+  .al-caixa .lbl-on,.al-caixa .lbl-off{position:absolute;left:0;right:0;text-align:center;font-size:9px;font-weight:900;letter-spacing:.15em;color:#5b4d6e}
+  .al-caixa .lbl-on{top:3px}.al-caixa .lbl-off{bottom:3px}
+  .alavanca.on .lbl-on{color:var(--acc)}
+  .al-pivo{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#6a5a80,#2a1f38);box-shadow:0 2px 6px #000;z-index:2}
+  .al-haste{position:absolute;left:50%;top:50%;width:12px;margin-left:-6px;border-radius:6px;z-index:1;
+    background:linear-gradient(90deg,#8a8a8a,#f0f0f0,#8a8a8a)}
+  .al-bola{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;z-index:3;cursor:grab;
+    background:radial-gradient(circle at 35% 30%,#ffb36b,var(--acc) 55%,#a5400a);box-shadow:0 8px 18px rgba(0,0,0,.6),0 0 0 3px rgba(0,0,0,.25)}
+  .alavanca.off .al-bola{background:radial-gradient(circle at 35% 30%,#9c8fae,#4a3d5c 60%,#251b33)}
+  .alavanca.puxando .al-bola{cursor:grabbing}
+  .alavanca.tranco{animation:tranco .35s ease}
+  @keyframes tranco{25%{transform:translateY(4px)}55%{transform:translateY(-2px)}}
+  .al-txt b{display:block;font-size:17px;font-weight:900;letter-spacing:-.01em}
+  .al-txt span{display:block;margin-top:4px;color:var(--mute);font-size:13px;font-weight:600;line-height:1.35}
+  /* tema claro: o palco das tomadas vira uma bancada clara e quente (os cabos e plugues mantêm as cores) */
+  [data-theme="light"] .tom-stage{background:radial-gradient(60% 55% at 30% 50%,rgba(255,122,26,.14),transparent 75%),linear-gradient(#fffaf5,#ffeadb);
+    border-color:var(--line2);box-shadow:0 30px 70px -30px rgba(170,80,20,.35)}
+  [data-theme="light"] .tom-stage::before{background-image:radial-gradient(rgba(120,60,20,.16) 1px,transparent 1px);opacity:.5}
+  [data-theme="light"] .regua{background:linear-gradient(180deg,#ffffff,#ffe6d1);border-color:var(--line2);
+    box-shadow:inset 0 1px 0 #fff,0 26px 60px rgba(170,80,20,.22)}
+  [data-theme="light"] .regua::before{background:rgba(120,60,20,.18)}
+  [data-theme="light"] .slot .lbl{color:var(--ink)}
+  [data-theme="light"] .slot .lbl span{color:var(--mute)}
+  [data-theme="light"] .slot .lbl i{background:#e8cdb7;box-shadow:inset 0 1px 2px rgba(0,0,0,.25)}
+  [data-theme="light"] .sock{background:#fff3e8;border-color:color-mix(in srgb,var(--c) 45%,#f0c7a6)}
+  [data-theme="light"] .sock::before{background:#ffe2cb;box-shadow:inset 0 3px 8px rgba(150,70,20,.3)}
+  [data-theme="light"] .sock i{background:#3a2418;box-shadow:inset 0 1px 2px #000}
+  [data-theme="light"] .plug .pb{background:linear-gradient(90deg,#ffffff,#ffeedf);box-shadow:0 14px 28px rgba(150,70,20,.28)}
+  [data-theme="light"] .cables .rope{opacity:.7}
+  [data-theme="light"] .cables .shine{stroke:rgba(255,255,255,.55)}
+  [data-theme="light"] .cabo-info{background:rgba(255,255,255,.92);color:var(--ink);box-shadow:0 6px 16px rgba(150,70,20,.12)}
+  [data-theme="light"] .cabo-info span{color:var(--mute)}
+  [data-theme="light"] .cabo-info i{background:#e0c3ab}
+  [data-theme="light"] .ticket{background:linear-gradient(135deg,#ffffff,#ffe9d6);border-color:var(--line2);box-shadow:0 18px 40px -20px rgba(170,80,20,.35)}
+  [data-theme="light"] .ticket .tk-l{color:#c2560a}
+  [data-theme="light"] .ticket .turl{color:var(--ink)}
+  [data-theme="light"] .ticket .turl .dom,[data-theme="light"] .ticket .turl.nourl{color:var(--mute)}
+  [data-theme="light"] .ticket .turl .mask{color:var(--ink)}
+  [data-theme="light"] .tk-olho{border-color:var(--line2);color:var(--ink);background:#fff}
+  [data-theme="light"] .tk-olho:hover{border-color:var(--acc)}
+  [data-theme="light"] .ticket .tk-copy:disabled{background:#f1dfd0;color:#9a7f6c}
+  [data-theme="light"] .alavanca{background:linear-gradient(135deg,#ffffff,#fff0e3);border-color:var(--line2);box-shadow:0 18px 40px -20px rgba(170,80,20,.35)}
+  [data-theme="light"] .al-txt b{color:var(--ink)}
+  [data-theme="light"] .al-caixa{background:#ffe6d2;border-color:var(--line2);box-shadow:inset 0 4px 12px rgba(150,70,20,.25)}
+  [data-theme="light"] .al-caixa::before{background:#5a3a26;box-shadow:inset 0 1px 3px rgba(0,0,0,.4)}
+  [data-theme="light"] .al-caixa .lbl-on,[data-theme="light"] .al-caixa .lbl-off{color:#b08b70}
+  [data-theme="light"] .alavanca.on .lbl-on{color:var(--acc)}
+  [data-theme="light"] .al-pivo{background:radial-gradient(circle at 35% 30%,#fff,#d9b89c);box-shadow:0 2px 6px rgba(120,60,20,.4)}
+  [data-theme="light"] .alavanca.off .al-bola{background:radial-gradient(circle at 35% 30%,#fff,#d8c3b2 60%,#a8876e)}
+  [data-theme="light"] .al-bola{box-shadow:0 8px 18px rgba(150,70,20,.35),0 0 0 3px rgba(150,70,20,.12)}
+  /* apagão: as luzes piscam e apagam quando desliga tudo */
+  .apagao{position:fixed;inset:0;z-index:300;background:#000;opacity:0;pointer-events:none;display:grid;place-items:center;transition:opacity 1.3s ease}
+  .apagao.on{pointer-events:auto;animation:pisca 1.3s steps(1,end) forwards;transition:none}
+  @keyframes pisca{0%{opacity:.75}8%{opacity:.1}14%{opacity:.9}20%{opacity:.25}30%{opacity:.95}36%{opacity:.5}48%,100%{opacity:1}}
+  .apagao .zz{text-align:center;opacity:0;transform:translateY(10px);transition:opacity .8s ease .9s,transform .8s ease .9s}
+  .apagao.on .zz{opacity:1;transform:none}
+  .apagao .zz img{width:150px;filter:brightness(.55) saturate(.7);display:block;margin:0 auto 14px}
+  .apagao .zz b{display:block;font-size:clamp(28px,4vw,48px);font-weight:900;letter-spacing:-.04em;color:#cfc7bd}
+  .apagao .zz span{color:#6f685f;font-weight:700;font-size:15px}
+  .apagao .zz i{font-style:normal;color:var(--lilac);display:inline-block;animation:zz 1.6s ease-in-out infinite}
+  @keyframes zz{50%{transform:translate(4px,-6px);opacity:.5}}
+  @media (max-width:900px){.tom-grid{grid-template-columns:1fr}.tom-stage{height:600px}.regua{left:16px;width:170px}.sock{width:112px}
+    .fox{max-width:240px;margin:60px auto 0}}
+  /* ---------- raposinha do canto + chat ---------- */
+  .assist{position:fixed;right:16px;bottom:12px;z-index:70;display:flex;align-items:flex-end;gap:6px;pointer-events:none}
+  .assist .fala{position:static;border-radius:14px 14px 4px 14px;transform-origin:100% 100%;margin-bottom:46px;font-size:14px;max-width:240px}
+  .assist-bt{pointer-events:auto;border:0;background:none;padding:0;position:relative;cursor:pointer;border-radius:50%}
+  .assist-bt img{display:block;width:96px;height:96px;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35));transition:transform .25s var(--ease)}
+  .assist-bt:hover img{transform:translateY(-3px) rotate(-3deg)}
+  .assist-bt .dot{position:absolute;right:10px;top:10px;width:14px;height:14px;border-radius:50%;background:var(--acc);border:2px solid var(--bg);display:none}
+  .assist-bt.tem .dot{display:block;animation:pulse 1.6s infinite}
+  .assist.aberto .fala{display:none}
+  .assist{transition:opacity .3s var(--ease),transform .3s var(--ease)}
+  .assist.some:not(.aberto){opacity:0;transform:translateY(20px);pointer-events:none}
+  .assist.some:not(.aberto) .assist-bt{pointer-events:none}
+  .chat{position:fixed;right:16px;bottom:118px;z-index:71;width:min(380px,calc(100vw - 32px));height:min(520px,calc(100vh - 150px));
+    display:flex;flex-direction:column;background:var(--s1);border:1px solid var(--line2);border-radius:18px;overflow:hidden;
+    box-shadow:0 24px 60px rgba(0,0,0,.45);transform-origin:100% 100%;transition:opacity .2s var(--ease),transform .25s var(--ease)}
+  .chat[hidden]{display:flex;opacity:0;transform:translateY(12px) scale(.96);pointer-events:none;visibility:hidden}
+  .ch-top{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+  .ch-top img{width:34px;height:34px;object-fit:contain}
+  .ch-top b{display:block;font-size:15px}
+  .ch-top small{display:block;color:var(--mute);font-size:12px}
+  .ch-x{margin-left:auto;width:32px;height:32px;border:0;border-radius:8px;background:none;color:var(--mute);font-size:20px;line-height:1}
+  .ch-x:hover{background:var(--s2);color:var(--ink)}
+  .ch-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
+  .msg{max-width:88%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.4;white-space:pre-line}
+  .msg.dela{align-self:flex-start;background:var(--s2);border-bottom-left-radius:4px}
+  .msg.sua{align-self:flex-end;background:var(--acc);color:var(--on-acc);font-weight:600;border-bottom-right-radius:4px}
+  .msg .of{display:flex;gap:10px;align-items:center;margin-top:8px;padding:8px;border-radius:10px;background:var(--s1);border:1px solid var(--line);text-decoration:none;color:var(--ink)}
+  .msg .of:hover{border-color:var(--acc)}
+  .msg .of img{width:42px;height:42px;border-radius:8px;object-fit:cover;flex:none}
+  .msg .of span{min-width:0;flex:1}
+  .msg .of b{display:block;color:var(--acc);font-size:14px}
+  .msg .of small{display:block;font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .msg .of em{font-style:normal;font-size:12px;font-weight:800;background:var(--gold);color:var(--grape);border-radius:6px;padding:2px 6px}
+  .msg.digitando{color:var(--mute)}
+  .ch-sug{display:flex;gap:6px;overflow-x:auto;padding:0 14px 10px;scrollbar-width:none}
+  .ch-sug button{flex:none;height:30px;padding:0 11px;border-radius:999px;border:1px solid var(--line2);background:none;color:var(--ink2);font-size:12px;font-weight:700}
+  .ch-sug button:hover{border-color:var(--acc);color:var(--ink)}
+  .ch-form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
+  .ch-form input{flex:1;min-width:0;height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:14px}
+  .ch-form input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
+  .ch-form button{height:40px;padding:0 14px;border-radius:10px;border:0;background:var(--acc);color:var(--on-acc);font-weight:800}
+  @media (max-width:600px){.assist-bt img{width:68px;height:68px}.assist .fala{max-width:190px;font-size:13px;margin-bottom:34px}.chat{bottom:90px;right:12px;width:calc(100vw - 24px)}}
+  .reveal{opacity:0;transform:translateY(48px);transition:opacity 1s var(--ease),transform 1s var(--ease)}
+  .reveal.in{opacity:1;transform:none}
+  footer{padding:0 clamp(18px,5vw,72px) 48px;max-width:1280px;margin:0 auto;color:#6d6576;font-size:13px}
+  .toast{position:fixed;left:50%;bottom:24px;z-index:60;transform:translate(-50%,20px);opacity:0;background:var(--s2);border:1px solid var(--line2);color:var(--ink);
+    padding:12px 20px;border-radius:999px;font-size:14px;font-weight:700;transition:opacity .4s var(--ease),transform .4s var(--ease);
+    pointer-events:none;max-width:90vw}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .toast.err{border-color:#5c2020;color:#ffb3b3}
+  /* Esconde o texto só da vista: o leitor de tela continua lendo "Coletor", "Servidor", "Túnel" */
+  @media (max-width:720px){.st span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.st{padding:10px}}
+  /* No celular a barra não cabe inteira: o estado de cada parte já aparece nas tomadas */
+  @media (max-width:560px){.status{display:none}.bar{gap:10px}}
+  @media (max-width:900px){.cables .rope{stroke-width:18}.cables .shine{stroke-width:4}.cables .volt{stroke-width:4}}
+  /* cartõezinhos do início ficam na frente da raposa, senão ela cobre preço e nome */
+  /* a raposa fica na frente; os cartõezinhos espiam por trás dela */
+  .flo{z-index:1}
+  .hero-art .tilt{z-index:2}
+  /* a pilha inclinada debaixo da raspadinha passava da borda no celular e a página rolava pro lado */
+  #ofertas{overflow-x:clip}
+  /* âncoras (#ofertas, #tomadas) param abaixo da barra fixa */
+  section[id]{scroll-margin-top:84px}
+  .feedhead h2,.tom-head h2,.lead{text-wrap:balance}
+  button,a,.plug,.alavanca{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .tk-copy:disabled{opacity:1;background:#3a2c4d;color:rgba(255,241,224,.5)}
+  .pular{position:fixed;left:16px;top:-80px;z-index:400;background:var(--acc);color:#140a00;font-weight:800;padding:12px 18px;border-radius:999px;text-decoration:none}
+  .pular:focus{top:16px}
+  @media (max-height:760px){.photo{aspect-ratio:16/8}}
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}#stage{height:100vh}.hint,.rail{display:none}
+    .reveal,.name span,.hero .eyebrow,.lead,.hero-cta,.hero-busca,.hero-nums,.mascote,.flo{opacity:1!important;transform:none!important;transition:none!important}
+    *{animation:none!important}}
+</style>
+</head>
+<body>
+<script>if(window.MODO==="painel") document.body.classList.add("painel");</script>
+
+<a class="pular" href="#ofertas">Pular para as ofertas</a>
+<header class="bar">
+  <a class="brand" id="brand" href="#topo" translate="no"><img src="/assets/mascote.png" alt="" onerror="this.remove()">Pechincha</a>
+  <div class="live" id="live"><i></i><span>Ao vivo</span></div>
+  <nav class="status so-painel" aria-label="Estado">
+    <button class="st" type="button" data-c="coletor"><i></i><span>Coletor</span></button>
+    <button class="st" type="button" data-c="servidor"><i></i><span>Servidor</span></button>
+    <button class="st" type="button" data-c="tunel"><i></i><span>Túnel</span></button>
+  </nav>
+  <button class="somb tema" id="tema" type="button" aria-label="Mudar para tema claro" title="Tema claro ou escuro"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="lua" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/><g class="sol"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg></button>
+  <button class="somb" id="somb" type="button" aria-pressed="true" aria-label="Som" title="Ligar ou desligar o som"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="onda" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="xis" d="M16 9l5 6M21 9l-5 6"/></svg></button>
+  <button class="cta so-painel" id="cta" type="button">Ligar</button>
+</header>
+
+<main>
+  <!-- 1. início -->
+  <section class="hero" id="topo" aria-label="Pechincha">
+    <span class="pct p1" aria-hidden="true">%</span><span class="pct p2" aria-hidden="true">%</span>
+    <div class="hero-in" id="heroIn">
+      <div class="hero-txt">
+        <p class="eyebrow">Promoções do Telegram</p>
+        <h1 class="name" aria-label="Pechincha"><span>P</span><span>e</span><span>c</span><span>h</span><span>i</span><span>n</span><span>c</span><span>h</span><span>a</span><span class="dot">.</span></h1>
+        <p class="lead">Os grupos não param. A Pechinchinha vigia por você e entrega cada oferta com foto, preço e link.</p>
+        <form class="hero-busca" id="heroBusca" role="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input id="hq" type="search" placeholder="O que você está procurando? Ex.: air fryer, PS5…" aria-label="Buscar ofertas" autocomplete="off" spellcheck="false">
+          <button type="submit">Buscar</button>
+        </form>
+        <div class="hero-cta">
+          <a class="cta-big" href="#ofertas">Ver o que você perdeu →</a>
+          <span class="chip-live" id="lastChip"><i></i><span>Ao vivo</span></span>
+        </div>
+        <dl class="hero-nums" id="heroNums" hidden>
+          <div><dt>ofertas recentes</dt><dd id="nRec">–</dd></div>
+          <div><dt>maior desconto</dt><dd id="nDesc" class="acc">–</dd></div>
+          <div><dt>grupos vigiados</dt><dd id="nGrupos">–</dd></div>
+          <div><dt>última oferta</dt><dd id="nUlt">–</dd></div>
+        </dl>
+      </div>
+      <!-- Pechinchinha: web/assets/mascote.png -->
+      <div class="hero-art" id="heroArt">
+        <div class="fala" id="heroSay"></div>
+        <div id="floaters"></div>
+        <div class="tilt"><div class="bob">
+          <img class="mascote" id="heroFox" src="/assets/mascote.png" alt="Pechinchinha, a raposa da Pechincha" title="Clique na Pechinchinha" onerror="document.getElementById('heroArt').remove()">
+        </div></div>
+      </div>
+    </div>
+    <div class="hint" aria-hidden="true">Role</div>
+  </section>
+
+  <!-- 2. tomadas: só no painel local. Arraste o cabo até a tomada da mesma cor. -->
+  <section class="tomadas so-painel" id="tomadas" aria-label="Ligar">
+    <div class="tom-head reveal">
+      <div><p class="eyebrow">Painel</p><h2>Ligue a Pechincha.</h2></div>
+      <p>Arraste cada plugue até a tomada da mesma cor: chegando perto, ela puxa sozinha. Para desligar, puxe de volta.</p>
+    </div>
+    <div class="tom-grid reveal">
+      <div class="tom-stage" id="tomStage">
+        <svg class="cables" id="cables" aria-hidden="true"></svg>
+        <div class="regua">
+          <div class="slot" data-c="coletor"><div class="lbl"><i></i>Coletor <span>desligado</span></div><div class="sock"><i></i><i></i><i></i></div></div>
+          <div class="slot" data-c="servidor"><div class="lbl"><i></i>Servidor <span>desligado</span></div><div class="sock"><i></i><i></i><i></i></div></div>
+          <div class="slot" data-c="tunel"><div class="lbl"><i></i>Túnel <span>desligado</span></div><div class="sock"><i></i><i></i><i></i></div></div>
+        </div>
+        <button class="plug" type="button" data-c="coletor" aria-label="Plugue do coletor: Enter liga ou desliga"><span class="pins"><i></i><i></i></span><span class="pb"></span></button>
+        <button class="plug" type="button" data-c="servidor" aria-label="Plugue do servidor: Enter liga ou desliga"><span class="pins"><i></i><i></i></span><span class="pb"></span></button>
+        <button class="plug" type="button" data-c="tunel" aria-label="Plugue do túnel: Enter liga ou desliga"><span class="pins"><i></i><i></i></span><span class="pb"></span></button>
+      </div>
+      <div class="tom-side">
+        <div class="fox" id="fox" aria-live="polite">
+          <div class="fala show" id="foxSay">Oi, eu sou a Pechinchinha! Liga os cabos que eu começo a caçar.</div>
+          <div class="tilt"><div class="bob"><div class="mirror flip" id="foxMirror"><img id="foxPose" data-pose="aponta" src="/assets/raposa-aponta.png" alt="Pechinchinha" onerror="this.onerror=null;this.src='/assets/mascote.png'"></div></div></div>
+        </div>
+        <div class="ticket">
+          <div class="tk-l">Link do túnel</div>
+          <div class="turl nourl" id="turl">Túnel desligado</div>
+          <div class="tk-bts"><button class="tk-copy" id="copy" type="button" disabled>Copiar link</button><button class="tk-olho" id="olho" type="button" aria-pressed="false" title="Mostrar ou esconder o link">Mostrar</button></div>
+        </div>
+        <div>
+          <div class="alavanca off" id="alavanca" role="switch" aria-checked="false" aria-label="Alavanca geral: liga ou desliga tudo" tabindex="0">
+            <div class="al-caixa"><span class="lbl-on">LIGA</span><span class="lbl-off">DESLIGA</span><div class="al-haste" id="alHaste"></div><div class="al-pivo"></div><div class="al-bola" id="alBola"></div></div>
+            <div class="al-txt"><b id="alTit">Tudo desligado</b><span id="alSub">Empurre a alavanca pra cima pra ligar tudo de uma vez.</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. CHEGA -->
+  <section id="stage" aria-label="Última promoção">
+    <div class="sticky">
+      <div class="word" aria-hidden="true">CHEGA</div>
+      <div class="glow" aria-hidden="true"></div>
+      <div class="pill" id="pill" aria-hidden="true">
+        <div class="av"><svg viewBox="0 0 24 24"><path d="M21.4 3.6 2.9 10.8c-1 .4-.9 1.8.1 2.1l4.5 1.4 1.8 5.5c.3.9 1.4 1.1 2 .4l2.6-2.6 4.6 3.4c.8.6 1.9.1 2.1-.9l3-15.1c.2-1-.8-1.8-1.7-1.4Z"/></svg></div>
+        <div class="tx"><div class="from" id="pFrom">Telegram</div><div class="msg" id="pMsg">Aguardando…</div></div>
+        <div class="when" id="pWhen"></div>
+      </div>
+      <div class="scene" id="scene">
+        <article class="card" id="card">
+          <div class="cover" id="cover"></div>
+          <div class="photo"><img id="sImg" alt="" hidden><div class="off" id="sOff" hidden></div></div>
+          <div class="body">
+            <div class="tag" id="sTag">Alerta</div>
+            <div class="title" id="sTitle">Aguardando…</div>
+            <div class="prices" id="sPrices"><span class="now" id="sNow">—</span><span class="old" id="sOld"></span></div>
+            <div class="meta" id="sMeta"><span id="sWhen"></span><a id="sLink" target="_blank" rel="noopener noreferrer" hidden>Abrir oferta →</a></div>
+          </div>
+        </article>
+      </div>
+      <div class="rail" aria-hidden="true"><i id="rail"></i></div>
+    </div>
+  </section>
+
+  <!-- 4. ofertas -->
+  <section id="ofertas" aria-label="Ofertas">
+    <div class="ticker" aria-hidden="true">
+      <div class="row a"><div class="track" id="tk1"></div></div>
+      <div class="row b"><div class="track" id="tk2"></div></div>
+    </div>
+    <div class="sec">
+      <div class="feedhead reveal"><h2>Olha aqui o que você <span>perdeu.</span></h2><div class="fh-r"><span class="count" id="count"></span><button class="buscar so-painel" id="buscar" type="button" title="Traz do grupo tudo que chegou enquanto o coletor estava desligado">↻ Buscar o que passou</button></div></div>
+      <div class="filtros">
+        <label class="busca"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Buscar ofertas</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input id="q" type="search" placeholder="Buscar oferta, loja ou cupom…" autocomplete="off" spellcheck="false"><kbd>/</kbd></label>
+        <div class="seg" role="group" aria-label="Tipo de oferta">
+          <button type="button" data-tipo="todas" aria-pressed="true">Todas</button>
+          <button type="button" data-tipo="desc" aria-pressed="false">Com desconto</button>
+          <button type="button" data-tipo="cupom" aria-pressed="false">Cupons</button>
+          <button type="button" data-tipo="ate100" aria-pressed="false">Até R$&nbsp;100</button>
+        </div>
+        <select class="sel so-painel" id="grupo" aria-label="Grupo"><option value="">Todos os grupos</option></select>
+        <select class="sel so-painel" id="loja" aria-label="Loja"><option value="">Todas as lojas</option></select>
+        <select class="sel so-painel" id="ordem" aria-label="Ordenar">
+          <option value="recentes">Mais recentes</option><option value="desconto">Maior desconto</option><option value="preco">Menor preço</option>
+        </select>
+      </div>
+      <div class="grid" id="grid" aria-live="polite"></div>
+    </div>
+  </section>
+
+</main>
+
+<footer id="foot">Pechincha · alertas ao vivo do Telegram</footer>
+<div class="assist" id="assist">
+  <div class="fala" id="assistSay" aria-live="polite"></div>
+  <button class="assist-bt" id="assistBt" type="button" aria-expanded="false" aria-controls="chat" title="Conversar com a Pechinchinha">
+    <img id="assistImg" src="/assets/raposa-aponta.png" alt="Abrir o chat com a Pechinchinha" onerror="this.onerror=null;this.src='/assets/mascote.png'"><span class="dot"></span>
+  </button>
+</div>
+<section class="chat" id="chat" role="dialog" aria-label="Chat com a Pechinchinha" hidden>
+  <div class="ch-top"><img src="/assets/mascote.png" alt=""><div><b>Pechinchinha</b><small id="chSub">Pergunte de uma oferta, loja ou cupom</small></div>
+    <button class="ch-x" id="chX" type="button" aria-label="Fechar o chat">×</button></div>
+  <div class="ch-msgs" id="chMsgs" aria-live="polite"></div>
+  <div class="ch-sug" id="chSug"></div>
+  <form class="ch-form" id="chForm" autocomplete="off"><input id="chIn" type="text" placeholder="Ex.: air fryer, cupons, até 100…" aria-label="Mensagem"><button type="submit">Enviar</button></form>
+</section>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="apagao" id="apagao" aria-hidden="true"><div class="zz"><img src="/assets/raposa-pensa.png" alt="" onerror="this.remove()"><b>Tudo desligado.</b><span>A Pechinchinha foi tirar um cochilo <i>z z z</i></span></div></div>
+
+<script>
+const PAINEL=window.MODO==="painel";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)), lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2, seg=(p,a,b)=>clamp((p-a)/(b-a));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const money=n=>n==null?"":n.toLocaleString("pt-BR",{style:"currency",currency:"BRL",minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+// Versão pública com ALERTS_TOKEN: abra o link com ?token=...
+const TOKEN=new URLSearchParams(location.search).get("token")||"";
+const tok=u=>TOKEN&&!PAINEL?u+(u.includes("?")?"&":"?")+"token="+encodeURIComponent(TOKEN):u;
+const ALERTS_URL=PAINEL?"/api/alerts":tok("/alerts?limit=40");
+if(PAINEL){$("#live").style.display="none"; $("#foot").textContent="Pechincha · painel local";}
+const set=(s,v)=>{const e=$(s); if(e) e.textContent=v;};
+const norm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const rtf=new Intl.RelativeTimeFormat("pt-BR",{numeric:"auto",style:"short"});
+function relTime(d){
+  if(!d||isNaN(d)) return "";
+  const s=(Date.now()-d)/1000; if(s<45) return "agora";
+  const m=Math.round(s/60); if(m<60) return rtf.format(-m,"minute");
+  const h=Math.round(m/60); if(h<24) return rtf.format(-h,"hour");
+  return d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"});
+}
+function lojaDe(link){
+  let h=""; try{h=new URL(link).hostname.replace(/^www\./,"");}catch(e){return "";}
+  if(/meli\.la|mercadoli[vb]re/.test(h)) return "Mercado Livre";
+  if(/amazon|amzn/.test(h)) return "Amazon";
+  if(/shopee/.test(h)) return "Shopee";
+  if(/magalu|magazineluiza/.test(h)) return "Magalu";
+  if(/aliexpress/.test(h)) return "AliExpress";
+  if(/kabum/.test(h)) return "KaBuM!";
+  return "";   // loja desconhecida: quem chama decide (texto da mensagem ou o domínio)
+}
+function hostDe(link){ try{return new URL(link).hostname.replace(/^www\./,"");}catch(e){return "";} }
+
+/* ---------- tema claro / escuro ---------- */
+const temaBtn=$("#tema");
+function poeTema(t){
+  document.documentElement.dataset.theme=t; localStorage.setItem("pechincha.tema",t);
+  $('meta[name="theme-color"]').content=t==="light"?"#fff4ea":"#000000";
+  temaBtn.setAttribute("aria-label",t==="light"?"Mudar para tema escuro":"Mudar para tema claro");
+}
+poeTema(document.documentElement.dataset.theme==="light"?"light":"dark");
+temaBtn.addEventListener("click",()=>{poeTema(document.documentElement.dataset.theme==="light"?"dark":"light"); if(window.SOM) SOM.clique();});
+
+/* ---------- lê a mensagem: título, preço de/por, desconto ---------- */
+function toNum(s){
+  s=s.replace(/[.,]+$/,"");
+  if(s.includes(",")) return parseFloat(s.replace(/\./g,"").replace(",","."));
+  if(/\.\d{3}(\.|$)/.test(s)) return parseFloat(s.replace(/\./g,""));
+  return parseFloat(s);
+}
+const frase=s=>{s=s.toLowerCase(); return s.charAt(0).toUpperCase()+s.slice(1);};
+function parseAlert(a){
+  const raw=String(a.text||""), text=raw.replace(/\*\*|__/g,"");
+  const lines=text.split(/\n+/).map(s=>s.trim()).filter(Boolean);
+  // Preço antigo e novo só quando a mensagem diz "De R$ X por R$ Y". Pegar o menor e o maior R$ do texto
+  // inventava descontos: "R$ 30 OFF em R$ 299 / R$ 90 OFF em R$ 899" virava "R$ 30, de R$ 899, -97%".
+  let now=null, old=null, off=0, deal="";
+  const dp=text.match(/\bde\s+R\$\s?([\d.,]+)\s+(?:por|sai\s+por)\s+R\$\s?([\d.,]+)/i);
+  if(dp){ now=toNum(dp[2]); const o=toNum(dp[1]); if(o>now){old=o; off=Math.round((1-now/old)*100);} }
+  else{
+    // Cupom ("R$ 30 OFF em R$ 299", "20% OFF acima de R$ 119"): mostra o desconto, não um preço.
+    const cup=text.match(/(R\$\s?[\d.,]+|\d{1,2}\s?%)\s*OFF/i);
+    if(cup) deal=cup[1].replace(/\s+/g," ").replace(" %","%")+" OFF";
+    else{ // preço solto: o primeiro R$ que não é condição ("acima de", "em", "limite", "mínimo")
+      const m=[...text.matchAll(/(\b(?:acima de|a partir de|em|limite|m[ií]nimo(?: de)?)\s*)?R\$\s?([\d.,]+)/gi)].find(m=>!m[1]);
+      if(m) now=toNum(m[2]);
+    }
+  }
+  if(!(now>0)) now=null;
+  let tag="", rest=lines;
+  if(lines.length>1 && lines[0].length<=40 && lines[0]===lines[0].toUpperCase()){tag=lines[0]; rest=lines.slice(1);}
+  // Título: a primeira linha que descreve o produto (pula preço, link, passo de tutorial, "Resgate aqui:" etc.)
+  const pula=l=>/R\$|https?:\/\/|^\d+\s*[:\-)]|:\s*$|^(vendido|ative|use o|v[aá]lido|resgate)/i.test(l)||!/\p{L}{3}/u.test(l);
+  const achou=rest.find(l=>!pula(l));
+  let title=((deal&&tag)||!achou?(tag?frase(tag):lines[0]):achou)||"Promoção";
+  title=title.replace(/`/g,"").replace(/^[^\p{L}\d]+/u,"");
+  if(title.length>90) title=title.slice(0,88)+"…";
+  // Cupom: o código entre crases na mensagem vale mais que o campo do coletor, que às vezes guarda
+  // a palavra do título ("CUPOM MERCADO LIVRE" virava cupom "MERCADO").
+  let coupon="";
+  const cc=raw.match(/cupom:?\s*`([^`\s]{3,24})`/i)||raw.match(/`([A-Z0-9]{4,20})`/);
+  if(cc) coupon=cc[1];
+  else if(a.coupon&&!new RegExp("cupom\\s+"+String(a.coupon).replace(/[^\w]/g,""),"i").test(raw)) coupon=a.coupon;
+  const link=(a.links||[]).find(l=>/^https?:\/\//i.test(l))||"";
+  // Loja: pelo link; link encurtado (tidd.ly etc.) usa a "Loja Oficial X" do texto
+  const lo=text.match(/loja oficial\s+(?:da |do |de |no |na )?([^\n]{2,30})/i);
+  const loja=lojaDe(link)||(lo&&!/^ml$/i.test(lo[1].trim())?lo[1].trim():"")||(lo?"Mercado Livre":"")||hostDe(link);
+  const photo=a.photo?tok("/media/"+encodeURIComponent(String(a.photo).split(/[\\/]/).pop())):"";
+  let date=null, time="", hour="";
+  try{date=new Date(a.date); if(isNaN(date)) date=null; else {
+    time=date.toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+    hour=date.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});}}catch(e){}
+  const group=/^-?\d+$/.test(String(a.group||""))?"":(a.group||"");
+  return {key:(a.group_id||"")+":"+(a.message_id||a.date), group, sender:a.sender||"", loja:loja||group,
+          tag, title, now, old, off, deal, link, photo, date, time, hour, coupon};
+}
+
+/* ---------- 1. início ---------- */
+$$(".name span").forEach((s,i)=>s.style.transitionDelay=(.08+i*.05)+"s");
+requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.add("ready")));
+const heroIn=$("#heroIn"), brand=$("#brand"), heroArt=$("#heroArt");
+function renderFloaters(list){
+  const box=$("#floaters"); if(!box) return;
+  // só ofertas reais: sem oferta (servidor desligado, lista vazia) não aparece cartãozinho de enfeite
+  const items=list.filter(d=>d.now!=null||d.deal).slice(0,3);
+  const valor=d=>d.now!=null?money(d.now):d.deal;
+  box.innerHTML=items.map((d,i)=>`<a class="flo f${i+1}" href="#ofertas">${d.photo?`<img src="${esc(d.photo)}" alt="" onerror="this.remove()">`:""}`
+    +`<span><b>${valor(d)?esc(valor(d)):esc(d.title)}</b>${valor(d)?`<small>${esc(d.title)}</small>`:""}</span>`
+    +(d.off?`<em>-${d.off}%</em>`:"")+`</a>`).join("");
+}
+renderFloaters([]);
+
+/* ---------- Pechinchinha: inclina para o mouse, pula e fala ---------- */
+/* ---------- sons: tudo sintetizado na hora (Web Audio). O navegador só libera som depois do 1º clique. ---------- */
+const SOM=(()=>{
+  let ctx=null, buf=null, ligado=localStorage.getItem("pechincha.som")!=="0";
+  const ac=()=>{ if(!ligado) return null;
+    if(!ctx){const A=window.AudioContext||window.webkitAudioContext; if(!A) return null; ctx=new A();}
+    if(ctx.state==="suspended") ctx.resume(); return ctx; };
+  addEventListener("pointerdown",()=>{ if(ligado) ac(); },{passive:true});
+  addEventListener("keydown",()=>{ if(ligado) ac(); });
+  const env=(g,t,a,d,v)=>{g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(v,t+a); g.gain.exponentialRampToValueAtTime(.0001,t+a+d);};
+  function tom(f,dur,{tipo="sine",vol=.2,ate=null,atraso=0}={}){
+    const c=ac(); if(!c) return; const t=c.currentTime+atraso, o=c.createOscillator(), g=c.createGain();
+    o.type=tipo; o.frequency.setValueAtTime(f,t); if(ate) o.frequency.exponentialRampToValueAtTime(ate,t+dur);
+    env(g,t,.006,dur,vol); o.connect(g).connect(c.destination); o.start(t); o.stop(t+dur+.05); }
+  function ruido(dur,{freq=2000,q=1,vol=.15,atraso=0,tipo="bandpass"}={}){
+    const c=ac(); if(!c) return;
+    if(!buf){buf=c.createBuffer(1,c.sampleRate,c.sampleRate); const d=buf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;}
+    const t=c.currentTime+atraso, s=c.createBufferSource(), f=c.createBiquadFilter(), g=c.createGain();
+    s.buffer=buf; f.type=tipo; f.frequency.value=freq; f.Q.value=q; env(g,t,.004,dur,vol);
+    s.connect(f).connect(g).connect(c.destination); s.start(t,Math.random()*.5); s.stop(t+dur+.05); }
+  let ultRaspa=0;
+  return {
+    get ligado(){return ligado;},
+    liga(v){ligado=v; localStorage.setItem("pechincha.som",v?"1":"0"); if(v){ac(); tom(880,.08,{vol:.08}); tom(1320,.1,{vol:.08,atraso:.07});}},
+    plug(){ ruido(.05,{freq:3200,vol:.28}); tom(170,.14,{tipo:"square",vol:.1,ate:80}); tom(1400,.06,{vol:.06,atraso:.03}); },
+    faisca(){ for(let i=0;i<7;i++) ruido(.025,{freq:3500+Math.random()*4000,q:5,vol:.14,atraso:i*.022+Math.random()*.01}); },
+    solta(){ ruido(.07,{freq:1400,vol:.22}); tom(520,.16,{tipo:"triangle",vol:.1,ate:180}); },
+    quique(v=1){ tom(130,.11,{vol:.3*v,ate:55}); ruido(.04,{freq:700,vol:.12*v}); },
+    erro(){ tom(160,.22,{tipo:"square",vol:.07}); tom(120,.25,{tipo:"square",vol:.07,atraso:.12}); },
+    alavanca(){ ruido(.09,{freq:500,q:.7,vol:.35}); tom(85,.2,{tipo:"square",vol:.13,ate:45}); },
+    apagao(){ tom(240,1.2,{tipo:"sawtooth",vol:.07,ate:35}); [0,.11,.19,.31,.38].forEach(a=>ruido(.05,{freq:140,q:2,vol:.22,atraso:a,tipo:"lowpass"})); },
+    ligaTudo(){ tom(110,.7,{tipo:"sawtooth",vol:.05,ate:440}); tom(880,.16,{vol:.08,atraso:.6}); tom(1320,.2,{vol:.07,atraso:.7}); },
+    raspa(){ const n=performance.now(); if(n-ultRaspa<55) return; ultRaspa=n; ruido(.08,{freq:2200+Math.random()*1800,q:.9,vol:.09}); },
+    aperta(){ tom(240,.05,{tipo:"triangle",vol:.06,ate:180}); },
+    revela(){ [523,659,784,1047,1319].forEach((f,i)=>tom(f,.4,{tipo:"triangle",vol:.11,atraso:i*.07})); ruido(.5,{freq:7000,q:.4,vol:.05}); },
+    promo(){ tom(988,.12,{vol:.12}); tom(1319,.28,{vol:.12,atraso:.11}); },
+    clique(){ tom(660,.05,{tipo:"triangle",vol:.06}); },
+    pop(){ tom(520,.07,{vol:.08,ate:900}); },
+    boing(){ tom(330,.22,{tipo:"sine",vol:.1,ate:760}); }
+  };
+})();
+{const sb=$("#somb"); const pinta=()=>{sb.classList.toggle("mudo",!SOM.ligado); sb.setAttribute("aria-pressed",SOM.ligado); sb.title=SOM.ligado?"Som ligado (clique pra silenciar)":"Som desligado (clique pra ligar)";};
+  pinta(); sb.addEventListener("click",()=>{SOM.liga(!SOM.ligado); pinta();});}
+function hop(img){ if(!img||reduced) return; SOM.boing(); img.classList.remove("hop"); void img.offsetWidth; img.classList.add("hop"); }
+const FRASES=["Bora caçar promoção?","Pisquei pra você. Já tô de olho nos grupos.","Achou desconto? Eu aviso na hora.",
+  "Pechincha boa não espera.","Cupom? Deixa comigo.","Rola pra baixo que tem oferta fresquinha."];
+let fraseI=0, heroSayT=0;
+$$(".tilt").forEach(t=>{
+  if(reduced) return;
+  addEventListener("pointermove",e=>{
+    const r=t.getBoundingClientRect(); if(r.bottom<0||r.top>innerHeight) return;
+    const dx=clamp((e.clientX-(r.left+r.width/2))/(innerWidth/2),-1,1), dy=clamp((e.clientY-(r.top+r.height/2))/(innerHeight/2),-1,1);
+    t.style.setProperty("--ry",(dx*14).toFixed(1)+"deg"); t.style.setProperty("--rx",(dy*-8).toFixed(1)+"deg");
+  },{passive:true});
+});
+function heroSay(msg,ms=2800){const s=$("#heroSay"); if(!s) return; s.textContent=msg; s.classList.add("show");
+  clearTimeout(heroSayT); heroSayT=setTimeout(()=>s.classList.remove("show"),ms);}
+const heroFox=$("#heroFox");
+const HERO_POSES=["/assets/raposa-danca.png","/assets/raposa-joinha.png","/assets/raposa-sacola.png","/assets/raposa-festa.png"]; let heroI=0, heroT=0;
+if(heroFox) heroFox.addEventListener("click",()=>{heroSay(FRASES[fraseI++%FRASES.length]); hop(heroFox);
+  clearTimeout(heroT); heroFox.src=HERO_POSES[heroI++%HERO_POSES.length]; heroT=setTimeout(()=>{heroFox.src="/assets/mascote.png";},2600);});
+setTimeout(()=>{ if(scrollY<50) heroSay("Oi! Eu sou a Pechinchinha.",3200); },2200);
+
+/* ---------- 2. CHEGA ---------- */
+const stage=$("#stage"), card=$("#card"), cover=$("#cover"), scene=$("#scene"), pill=$("#pill"), img=$("#sImg");
+const word=$(".word"), glow=$(".glow");
+const el={off:$("#sOff"),tag:$("#sTag"),title:$("#sTitle"),prices:$("#sPrices"),now:$("#sNow"),
+          old:$("#sOld"),meta:$("#sMeta"),when:$("#sWhen"),link:$("#sLink"),rail:$("#rail")};
+let stageData=null, stageKey="", lastCount="", W=0, H=0;
+function fillStage(d,emptyMsg){
+  const key=d?d.key:"empty:"+emptyMsg;
+  if(key===stageKey) return;
+  stageKey=key; stageData=d; lastCount="";
+  $("#pFrom").textContent=d?(d.sender||d.group||"Telegram"):"Telegram";
+  $("#pMsg").textContent=d?d.title:emptyMsg;
+  $("#pWhen").textContent=d?d.hour:"";
+  el.tag.textContent="Alerta"+(d&&(d.tag||d.group)?" · "+(d.tag||d.group):"");
+  el.title.textContent=d?d.title:emptyMsg;
+  el.now.textContent=d&&d.now!=null?money(d.now):(d&&d.deal)||"—";
+  el.old.textContent=d&&d.old?money(d.old):"";
+  el.off.hidden=!(d&&d.off); el.off.textContent=d&&d.off?"-"+d.off+"%":"";
+  el.when.textContent=d?(d.time+(d.coupon?" · cupom "+d.coupon:"")):"";
+  if(d&&d.link){el.link.href=d.link; el.link.hidden=false;} else {el.link.hidden=true; el.link.removeAttribute("href");}
+  if(d&&d.photo){img.src=d.photo; img.hidden=false;} else {img.hidden=true; img.removeAttribute("src");}
+  measureCard(); render(cur);
+}
+function measureCard(){W=card.offsetWidth; H=card.offsetHeight;}
+new ResizeObserver(()=>{measureCard(); render(cur);}).observe(card);
+/* 0-.22 cápsula chega | .28-.5 cresce fechada | .5-.62 abre | .62-.76 preço cai | .8-.95 vira alerta */
+function render(p){
+  const a1=ease(seg(p,0,.22)), grow=ease(seg(p,.28,.5)), a3=ease(seg(p,.8,.95));
+  // "entra": a palavra sobe e cresce enquanto o CHEGA chega na tela (vem da rolagem, ver passagemStage)
+  word.style.transform=`translate(-50%,-50%) translateY(${((.5-p)*8+(1-entra)*14).toFixed(2)}vh) scale(${((1+p*.22)*lerp(.72,1,entra)).toFixed(4)})`;
+  word.style.opacity=(.15+entra*.85).toFixed(3);
+  const pw=Math.min(420,innerWidth*.84), ph=72;
+  pill.style.opacity=a1*(1-seg(p,.27,.3));
+  pill.style.transform=`translate(-50%,-50%) translateY(${(1-a1)*60}vh) scale(${lerp(.72,1,a1)})`;
+  card.style.opacity=seg(p,.25,.27);
+  const ix=Math.max(0,(W-pw)/2)*(1-grow), iy=Math.max(0,(H-ph)/2)*(1-grow);
+  card.style.clipPath=`inset(${iy.toFixed(1)}px ${ix.toFixed(1)}px round ${lerp(ph/2,28,grow).toFixed(1)}px)`;
+  cover.style.opacity=1-ease(seg(p,.5,.62));
+  img.style.transform=`scale(${(lerp(1.3,1.04,ease(seg(p,.5,.8)))-a3*.02).toFixed(4)}) translateY(${((p-.5)*-36).toFixed(1)}px)`;
+  const pr=ease(seg(p,.6,.7)); el.prices.style.opacity=pr; el.prices.style.transform=`translateY(${(1-pr)*18}px)`;
+  const ob=ease(seg(p,.68,.76)); el.off.style.opacity=ob; el.off.style.transform=`scale(${lerp(.5,1,ob)}) rotate(${lerp(-8,0,ob)}deg)`;
+  if(stageData&&stageData.old&&stageData.now!=null){
+    const t=ease(seg(p,.62,.76));
+    const s=money(t>=1?stageData.now:Math.round(lerp(stageData.old,stageData.now,t)));
+    if(s!==lastCount){el.now.textContent=s; lastCount=s;}
+  }
+  card.style.setProperty("--a3",a3.toFixed(3));
+  scene.style.transform=`translateY(${lerp(0,-1.5,a3)}vh) scale(${lerp(1,1.02,a3)})`;
+  el.tag.style.opacity=a3; el.tag.style.transform=`translateY(${(1-a3)*10}px)`;
+  el.meta.style.opacity=a3;
+  glow.style.opacity=a3*.9; glow.style.transform=`scale(${lerp(.6,1.1,a3)})`;
+  el.rail.style.transform=`scaleY(${p})`;
+}
+let target=reduced?1:0, cur=target, raf=0, entra=1;
+/* Passagem do início pras tomadas, presa na rolagem: enquanto o início desfoca e some, as tomadas sobem
+   e entram em foco no mesmo ritmo, e a linha de luz abre. Só translate/opacity/blur: escala atrapalharia
+   a conta de posição dos plugues. */
+const tomSec=$("#tomadas"), tomHead=$(".tom-head"), tomGrid=$(".tom-grid");
+if(PAINEL&&!reduced) [tomHead,tomGrid].forEach(n=>{n.classList.remove("reveal"); n.style.transition="none"; n.style.willChange="transform,opacity,filter";});
+function entradaTomadas(vh){
+  if(!PAINEL||!tomSec) return;
+  const top=tomSec.getBoundingClientRect().top;
+  const p=clamp((vh-top)/(vh*.85)), e=ease(p);
+  tomSec.style.setProperty("--p",e.toFixed(3));
+  tomHead.style.opacity=clamp(e*1.4).toFixed(3);
+  tomHead.style.transform=`translateY(${((1-e)*70).toFixed(1)}px)`;
+  const g=ease(clamp((p-.12)/.88));   // o palco vem logo depois do título
+  tomGrid.style.opacity=g.toFixed(3);
+  tomGrid.style.transform=`translateY(${((1-g)*160).toFixed(1)}px)`;
+  tomGrid.style.filter=g<.985?`blur(${((1-g)*10).toFixed(1)}px)`:"";
+}
+/* Passagem tomadas -> CHEGA: enquanto o CHEGA sobe, as tomadas ficam pra trás (andam mais devagar que a
+   rolagem), desfocam e apagam; a palavra gigante sobe e cresce, e a linha de luz abre. */
+function passagemStage(vh){
+  const st=stage.getBoundingClientRect().top;
+  const q=ease(clamp(1-st/vh));            // 0 = CHEGA ainda embaixo da tela, 1 = encostou no topo
+  entra=q; stage.style.setProperty("--q",q.toFixed(3));
+  if(!PAINEL||!tomSec) return;
+  const x=ease(clamp((1-st/vh-.25)/.75));  // as tomadas só começam a sair quando o CHEGA já apareceu
+  tomSec.style.transform=x>0?`translateY(${(x*vh*.28).toFixed(1)}px)`:"";
+  tomSec.style.opacity=(1-x*.9).toFixed(3);
+  tomSec.style.filter=x>.02?`blur(${(x*7).toFixed(1)}px)`:"";
+}
+function measure(){
+  const y=scrollY, vh=innerHeight;
+  if(!reduced){const k=clamp(y/(vh*.9)); heroIn.style.transform=`translateY(${y*.25}px) scale(${1-k*.06})`; heroIn.style.opacity=1-k*k*.9-k*.1;
+    heroIn.style.filter=k>.02?`blur(${(k*6).toFixed(1)}px)`:"";
+    if(heroArt) heroArt.style.transform=`translateY(${y*-.1}px)`;}
+  brand.classList.toggle("show",y>vh*.6);
+  if(reduced) return;
+  entradaTomadas(vh); passagemStage(vh);
+  const total=stage.offsetHeight-vh;
+  target=total>0?clamp(-stage.getBoundingClientRect().top/total):0;
+}
+function tick(){ raf=0; cur=lerp(cur,target,.14); if(Math.abs(cur-target)<.0005) cur=target; render(cur); if(cur!==target) raf=requestAnimationFrame(tick); }
+function kick(){measure(); if(!raf) raf=requestAnimationFrame(tick);}
+addEventListener("scroll",kick,{passive:true});
+addEventListener("resize",()=>{measureCard(); kick();});
+
+/* ---------- entradas suaves e toast ---------- */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in"); io.unobserve(e.target);}}),{threshold:.15});
+function observe(n){reduced?n.classList.add("in"):io.observe(n);}
+$$(".reveal").forEach(observe);
+let toastT=0;
+function toast(msg,err){const t=$("#toast"); t.textContent=msg; t.classList.toggle("err",!!err);
+  t.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("show"),5000);}
+
+/* ---------- 3. ofertas: fita + lista ---------- */
+let tickerSig="";
+function renderTicker(list){
+  const items=list.slice(0,10).map(d=>{
+    const t=d.title.length>34?d.title.slice(0,32)+"…":d.title;
+    return `<span class="it">${esc(t)}${d.now!=null?`<em>${money(d.now)}</em>`:d.deal?`<em>${esc(d.deal)}</em>`:""}${d.off?`<i>-${d.off}%</i>`:""}</span><span class="sep">✦</span>`;
+  });
+  const fb=["Promoção","Cupom","Desconto","Frete grátis","Pix","Oferta"].map(w=>`<span class="it">${w}</span><span class="sep">✦</span>`);
+  const base=items.length?items:fb, sig=base.join("");
+  if(sig===tickerSig) return; tickerSig=sig;
+  let row=sig; while(row.length<1200) row+=sig;
+  const dur=Math.max(30,row.length/40);
+  ["#tk1","#tk2"].forEach((id,i)=>{const tr=$(id); tr.innerHTML=row+row; tr.style.animationDuration=(i?dur*1.15:dur)+"s";});
+}
+renderTicker([]);
+/* filtros */
+const F={q:"",tipo:"todas",loja:"",grupo:"",ordem:"recentes"};
+const filtrosAtivos=()=>!!(F.q||F.tipo!=="todas"||F.loja||F.grupo||F.ordem!=="recentes");
+function aplica(list){
+  const q=norm(F.q);
+  let l=list.filter(d=>{
+    if(F.tipo==="desc"&&!d.off) return false;
+    if(F.tipo==="cupom"&&!(d.deal||d.coupon)) return false;
+    if(F.tipo==="ate100"&&!(d.now!=null&&d.now<=100)) return false;
+    if(F.loja&&d.loja!==F.loja) return false;
+    if(F.grupo&&d.group!==F.grupo) return false;
+    if(q&&!norm([d.title,d.tag,d.loja,d.group,d.coupon,d.deal].join(" ")).includes(q)) return false;
+    return true;});
+  if(F.ordem==="desconto") l=[...l].sort((a,b)=>b.off-a.off);
+  else if(F.ordem==="preco") l=[...l].sort((a,b)=>(a.now??1e12)-(b.now??1e12));
+  return l;
+}
+let revelaAtual=null;   // buscar/filtrar com a raspadinha fechada abre ela na hora
+const abreRaspadinha=()=>{ if(raspando&&revelaAtual) revelaAtual(); };
+function poeFiltro(o){
+  abreRaspadinha(); Object.assign(F,o);
+  const q=$("#q"); if(q) q.value=F.q; const lj=$("#loja"); if(lj) lj.value=F.loja; $("#grupo").value=F.grupo; const od=$("#ordem"); if(od) od.value=F.ordem;
+  $$(".seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.tipo===F.tipo));
+  renderFeed();
+}
+const limpaFiltros=()=>poeFiltro({q:"",tipo:"todas",loja:"",grupo:"",ordem:"recentes"});
+$("#grupo").addEventListener("change",e=>{abreRaspadinha(); F.grupo=e.target.value; renderFeed();});
+$$(".seg button").forEach(b=>b.addEventListener("click",()=>{SOM.clique(); poeFiltro({tipo:b.dataset.tipo});}));
+$("#q").addEventListener("input",e=>{abreRaspadinha(); F.q=e.target.value.trim(); renderFeed();});
+$("#loja").addEventListener("change",e=>{abreRaspadinha(); F.loja=e.target.value; renderFeed();});
+$("#ordem").addEventListener("change",e=>{abreRaspadinha(); F.ordem=e.target.value; renderFeed();});
+addEventListener("keydown",e=>{ if(e.key==="/"&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault(); $("#q").focus();} });
+function atualizaLojas(){
+  if(!PAINEL) return;
+  const preenche=(sel,campo,todos,atual)=>{
+    const vs=[...new Set(allList.map(d=>d[campo]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"pt-BR"));
+    const sig=vs.join("|"); if(sel.dataset.sig===sig) return; sel.dataset.sig=sig;
+    sel.innerHTML=`<option value="">${todos}</option>`+vs.map(v=>`<option${v===atual?" selected":""}>${esc(v)}</option>`).join("");
+  };
+  preenche($("#loja"),"loja","Todas as lojas",F.loja);
+  preenche($("#grupo"),"group","Todos os grupos",F.grupo);
+}
+
+/* cards */
+let allList=[], feedMsg=null, feedSig="", lastTop=null;
+const seenCards=new Set();
+const SKELETON=Array.from({length:6},()=>`<article class="a sk" aria-hidden="true"><div class="ph"></div><div class="b"><div class="ln" style="width:40%"></div><div class="ln" style="width:90%"></div><div class="ln" style="width:60%;height:20px"></div></div></article>`).join("");
+function cardHTML(d,i,destaque){
+  const valor=d.now!=null?`<span class="n">${money(d.now)}</span>`:d.deal?`<span class="n">${esc(d.deal)}</span>`:"";
+  return `<article class="a${destaque?" big":""}" data-k="${esc(d.key)}">`
+   +(d.photo?`<div class="ph"><img src="${esc(d.photo)}" alt="" loading="${i<4?"eager":"lazy"}" onerror="this.remove()">${d.off?`<span class="selo">-${d.off}%</span>`:""}</div>`:"")
+   +`<div class="b"><div class="top"><span class="loja">${esc(d.loja||d.tag||"Oferta")}${d.group&&d.group!==d.loja?`<i class="grp"> · ${esc(d.group)}</i>`:""}</span>`
+   +`<span class="when" data-ts="${d.date?d.date.getTime():""}" title="${esc(d.time)}">${esc(relTime(d.date))}</span></div>`
+   +`<h3 class="t">${esc(d.title)}</h3>`
+   +`<div class="p">${valor}${d.old?`<s>${money(d.old)}</s>`:""}${!d.photo&&d.off?`<span class="selo">-${d.off}%</span>`:""}</div>`
+   +`<div class="m">${d.coupon?`<button class="btn btn-sec btn-sm cupom" type="button" data-cupom="${esc(d.coupon)}">Copiar cupom <code>${esc(d.coupon)}</code></button>`:""}`
+   +(d.link?`<a class="btn btn-pri btn-sm" href="${esc(d.link)}" target="_blank" rel="noopener noreferrer">Abrir oferta</a>`:"")+`</div></div></article>`;
+}
+function vazioHTML(tipo){
+  if(tipo==="off") return PAINEL
+    ?`<div class="vazio"><img src="/assets/raposa-pensa.png" alt=""><b>O servidor está desligado.</b><span>Sem ele as ofertas não chegam até aqui.</span><button class="btn btn-pri" type="button" data-acao="servidor">Ligar o servidor</button></div>`
+    :`<div class="vazio"><img src="/assets/raposa-pensa.png" alt=""><b>Fora do ar no momento.</b><span>As ofertas voltam assim que a Pechincha estiver no ar.</span></div>`;
+  if(tipo==="filtro") return `<div class="vazio"><b>Nenhuma oferta com esses filtros.</b><button class="btn btn-sec" type="button" data-acao="limpar">Limpar filtros</button></div>`;
+  return `<div class="vazio"><img src="/assets/raposa-aponta.png" alt=""><b>Nenhuma oferta ainda.</b><span>Quando uma promoção chegar no grupo, ela aparece aqui.</span></div>`;
+}
+function renderFeed(force){
+  if(raspando){feedPendente=true; return;}
+  const g=$("#grid");
+  let l=feedMsg?[]:aplica(allList);
+  // sem filtro: a de maior desconto vai pro card grande, primeiro (painel e página pública)
+  let big=false;
+  if(!filtrosAtivos()&&l.length>2){ const i=l.reduce((b,d,j)=>d.off>l[b].off?j:b,0); if(l[i].off){ l=[l[i],...l.slice(0,i),...l.slice(i+1)]; big=true; } }
+  const sig=(feedMsg||"")+"|"+l.map(d=>d.key).join(",")+"|"+big;
+  if(sig===feedSig&&!force) return; feedSig=sig;
+  if(feedMsg){g.innerHTML=vazioHTML(feedMsg); return;}
+  if(!l.length){g.innerHTML=vazioHTML(allList.length?"filtro":"vazio"); return;}
+  g.innerHTML=l.map((d,i)=>cardHTML(d,i,big&&i===0)).join("");
+  const novos=[];
+  g.querySelectorAll(".a").forEach(n=>{const k=n.dataset.k; if(!seenCards.has(k)){seenCards.add(k); novos.push(n);}});
+  if(filtrosAtivos()){ allList.forEach(d=>seenCards.add(d.key)); novos.forEach(n=>n.classList.add("novo")); return; }
+  if(reduced||!novos.length) return;
+  // até 12 promoções novas vão pra baixo do raspadão
+  const pilha=novos.slice(0,12); pilha.forEach(n=>n.classList.add("pilha"));
+  montaRaspadao(pilha);
+}
+$("#grid").innerHTML=SKELETON;
+$("#grid").addEventListener("click",async e=>{
+  const c=e.target.closest(".cupom");
+  if(c){ try{await navigator.clipboard.writeText(c.dataset.cupom); toast(`Cupom ${c.dataset.cupom} copiado`); SOM.clique();
+      foxSay("Cupom copiado! Agora é só usar.","joinha");}
+    catch(err){prompt("Copie o cupom:",c.dataset.cupom);} return; }
+  const a=e.target.closest("[data-acao]");
+  if(a){ if(a.dataset.acao==="servidor") ligaUm("servidor"); else if(a.dataset.acao==="limpar") limpaFiltros(); }
+});
+function atualizaResumo(){
+  const n=allList.length, ult=allList[0];
+  set("#count",n?`${n} ${n===1?"oferta recente":"ofertas recentes"} · última ${relTime(ult.date)}`:"");
+  set("#lastChip span",ult&&ult.hour?"Última oferta às "+ult.hour:(feedMsg==="off"?"Fora do ar":"Ao vivo"));
+  if(PAINEL) infoCabos();   // etiquetas dos cabos (grupos, ofertas no ar)
+  // números do início: só aparecem quando há ofertas de verdade
+  $("#heroNums").hidden=!n;
+  if(!n) return;
+  const best=allList.reduce((b,d)=>d.off>(b?b.off:0)?d:b,null);
+  set("#nRec",String(n));
+  set("#nDesc",best?`-${best.off}%`:"–");
+  set("#nGrupos",String(new Set(allList.map(d=>d.group).filter(Boolean)).size||1));
+  set("#nUlt",relTime(ult.date)||"–");
+}
+if(innerWidth<600) $("#hq").placeholder="Ex.: air fryer, PS5…";   // no celular o texto longo não cabe
+// busca do início: leva até as ofertas já filtradas
+$("#heroBusca").addEventListener("submit",e=>{
+  e.preventDefault(); const t=$("#hq").value.trim();
+  poeFiltro({q:t});
+  $("#ofertas .sec").scrollIntoView({behavior:reduced?"auto":"smooth",block:"start"});
+  if(t) SOM.clique();
+});
+setInterval(()=>{ $$("[data-ts]").forEach(e=>{const t=+e.dataset.ts; if(t) e.textContent=relTime(new Date(t));}); atualizaResumo(); },30000);
+
+/* ---------- raspadão: uma cartela só por cima da pilha. A pessoa raspa (segura e arrasta);
+   passou da metade raspada, a cartela estoura e os cards voam pro lugar. ---------- */
+let raspando=false, feedPendente=null;
+function montaRaspadao(cards){
+  raspando=true;
+  const g=$("#grid"), gr=g.getBoundingClientRect();
+  const W=Math.round(Math.min(gr.width*.98,1180)), H=Math.round(Math.min(innerHeight*.72,Math.max(420,W*.56),640));
+  const cx=gr.width/2, cy=Math.max(H/2+10,Math.min(gr.height/2,340));
+  cards.forEach((n,i)=>{ const r=n.getBoundingClientRect();
+    const dx=gr.left+cx-(r.left+r.width/2), dy=gr.top+cy-(r.top+r.height/2), rot=(i%2?1:-1)*(3+Math.random()*7);
+    n.style.zIndex=String(50-i); n.style.transform=`translate(${dx.toFixed(0)}px,${dy.toFixed(0)}px) rotate(${rot.toFixed(1)}deg)`; });
+  const box=document.createElement("div"); box.className="raspadao";
+  box.style.left=cx+"px"; box.style.top=cy+"px"; box.style.width=W+"px"; box.style.height=H+"px";
+  const c=document.createElement("canvas"); box.appendChild(c); g.appendChild(box);
+  const dpr=Math.min(2,devicePixelRatio||1); c.width=W*dpr; c.height=H*dpr;
+  const x=c.getContext("2d"); x.scale(dpr,dpr);
+  let riscos=0, dist=0, acabou=false, down=false, last=null;
+  const PINCEL=Math.round(clamp(W*.13,90,150));
+  const qtd=cards.length;
+  function desenha(){
+    x.globalCompositeOperation="source-over";
+    const gd=x.createLinearGradient(0,0,W,H); gd.addColorStop(0,"#ffe07a"); gd.addColorStop(.45,"#ffb23c"); gd.addColorStop(1,"#ff7a1a");
+    x.fillStyle=gd; x.fillRect(0,0,W,H);
+    x.fillStyle="rgba(42,22,69,.11)"; x.font="900 40px Archivo, system-ui, sans-serif"; x.textAlign="left";
+    for(let yy=34;yy<H+40;yy+=56) for(let xx=((yy/56)%2)*30-14;xx<W+40;xx+=64) x.fillText("%",xx,yy);
+    x.textAlign="center"; x.fillStyle="#2a1645";
+    x.font=`900 ${Math.round(Math.min(W*.085,96))}px Archivo, system-ui, sans-serif`; x.fillText("RASPE PARA VER",W/2,H/2-24);
+    x.font=`900 ${Math.round(Math.min(W*.066,74))}px Archivo, system-ui, sans-serif`; x.fillText("o que você perdeu",W/2,H/2+42);
+    x.font="800 18px Archivo, system-ui, sans-serif"; x.fillStyle="rgba(42,22,69,.72)";
+    x.fillText(`${qtd} promoç${qtd>1?"ões":"ão"} esperando · raspe de um lado ao outro`,W/2,H/2+92);
+    x.globalCompositeOperation="destination-out"; x.lineCap="round"; x.lineJoin="round"; x.lineWidth=PINCEL;
+  }
+  desenha();
+  if(document.fonts) document.fonts.ready.then(()=>{ if(!riscos&&!acabou) desenha(); });
+  const pt=e=>{const r=c.getBoundingClientRect(); return {x:(e.clientX-r.left)*W/r.width, y:(e.clientY-r.top)*H/r.height};};
+  c.addEventListener("pointerdown",e=>{ if(acabou) return; e.preventDefault(); c.setPointerCapture(e.pointerId);
+    down=true; last=pt(e); box.classList.add("apertado"); SOM.aperta(); x.beginPath(); x.arc(last.x,last.y,PINCEL/2,0,Math.PI*2); x.fill(); });
+  c.addEventListener("pointermove",e=>{ if(!down||acabou) return; const q=pt(e);
+    dist+=Math.hypot(q.x-last.x,q.y-last.y);
+    x.beginPath(); x.moveTo(last.x,last.y); x.lineTo(q.x,q.y); x.stroke(); last=q; SOM.raspa(); riscos++;
+    if(Math.random()<.7) lascas(box,q.x,q.y,2);
+    if(dist>=W*1.2) revela(); });   // raspou o equivalente a uma passada e pouco pela cartela: revela tudo
+  // soltou no meio: revela se já raspou uns 3/4 da largura; menos que isso, dá pra continuar raspando
+  const solta=()=>{ down=false; last=null; box.classList.remove("apertado"); if(!acabou&&dist>=W*.75) revela(); };
+  c.addEventListener("pointerup",solta); c.addEventListener("pointercancel",solta);
+  revelaAtual=revela;
+  async function revela(){
+    if(acabou) return; acabou=true; SOM.revela(); down=false; box.classList.remove("apertado");
+    for(let i=0;i<30;i++) lascas(box,Math.random()*W,Math.random()*H,1);
+    box.classList.add("fim"); setTimeout(()=>box.remove(),650);
+    foxSay("Olha só o que você perdeu!","festa",3500);
+    await sleep(220);
+    for(const n of cards){ n.classList.remove("pilha"); n.classList.add("voa"); n.style.transform="";
+      setTimeout(()=>{n.classList.remove("voa"); n.style.zIndex="";},900); await sleep(110); }
+    await sleep(900); raspando=false;
+    if(feedPendente){feedPendente=false; renderFeed(true);}
+  }
+}
+function lascas(onde,x,y,q){
+  for(let i=0;i<q;i++){const s=document.createElement("span"); s.className="lasca";
+    s.style.left=x+"px"; s.style.top=y+"px"; const a=Math.random()*Math.PI*2, r=20+Math.random()*46;
+    s.style.setProperty("--dx",(Math.cos(a)*r).toFixed(0)+"px"); s.style.setProperty("--dy",(Math.sin(a)*r+34).toFixed(0)+"px");
+    onde.appendChild(s); setTimeout(()=>s.remove(),680);}
+}
+async function refreshAlerts(){
+  let d=null;
+  try{d=await (await fetch(ALERTS_URL,{cache:"no-store"})).json();}catch(e){}
+  const ok=!!d&&!d.server_off&&!d.error;
+  $("#live").classList.toggle("on",ok);
+  if(!ok){
+    fillStage(null,PAINEL?"Servidor desligado. Ligue os cabos acima.":"Fora do ar no momento.");
+    allList=[]; feedMsg="off"; atualizaResumo(); renderTicker([]); renderFloaters([]); renderFeed(); return;
+  }
+  feedMsg=null; allList=(d.alerts||[]).map(parseAlert);
+  if(!allList.length) fillStage(null,"Aguardando a primeira promoção"); else fillStage(allList[0]);
+  if(lastTop&&allList[0]&&allList[0].key!==lastTop){ toast("Nova promoção chegou"); SOM.promo(); foxSay("Chegou promoção nova! Corre lá embaixo.","sacola",4000); }
+  if(allList[0]) lastTop=allList[0].key;
+  atualizaResumo(); renderTicker(allList); renderFloaters(allList); atualizaLojas(); renderFeed();
+}
+
+/* ---------- 4. painel: estado e túnel ---------- */
+const state={coletor:false,servidor:false,tunel:false};
+let desligando=false, alavancaPuxando=false;
+let linkVisivel=localStorage.getItem("pechincha.link")==="1";   // o link fica escondido por padrão
+let tunnelUrl="", firstLog=true;
+const seenLog=new Set();
+const allOn=()=>state.coletor&&state.servidor&&state.tunel;
+async function post(path){const r=await fetch(path,{method:"POST"}); return r.json();}
+async function refreshStatus(){
+  try{
+    const s=await (await fetch("/api/status",{cache:"no-store"})).json();
+    $$(".st").forEach(b=>{const on=!!s[b.dataset.c]; state[b.dataset.c]=on; b.classList.toggle("on",on);
+      b.title=on?"Ligado":"Desligado"; b.setAttribute("aria-pressed",on);});
+    const all=allOn(); $("#cta").textContent=all?"Tudo ligado":"Ligar"; $("#cta").classList.toggle("off",all);
+    tunnelUrl=s.tunnel_url||"";
+    const t=$("#turl"), m=tunnelUrl.match(/^https:\/\/([^.]+)(\..+)$/);
+    if(m){t.classList.remove("nourl");
+      t.innerHTML=linkVisivel?`<span>${esc(m[1])}</span><span class="dom">${esc(m[2])}</span>`:`<span class="mask">••••••••••</span><span class="dom">${esc(m[2])}</span>`;}
+    else {t.classList.add("nourl"); t.textContent=state.tunel?"Gerando link…":"Túnel desligado";}
+    $("#copy").disabled=!tunnelUrl; $("#olho").disabled=!tunnelUrl;
+    if(!desligando&&!alavancaPuxando) poeAlavanca(state.coletor||state.servidor||state.tunel);
+    (s.log||[]).forEach(l=>{if(seenLog.has(l)) return; seenLog.add(l);
+      if(!firstLog&&/Nao consegui|Erro/i.test(l)) toast(l.replace(/^\S+\s+/,""),true);});
+    firstLog=false;
+    syncPlugs();
+  }catch(e){}
+}
+
+/* Poses da Pechinchinha (web/assets). Para trocar uma pose, troque o arquivo. */
+const POSES={joinha:"/assets/raposa-joinha.png",danca:"/assets/raposa-danca.png",aponta:"/assets/raposa-aponta.png",
+  sacola:"/assets/raposa-sacola.png",pensa:"/assets/raposa-pensa.png",festa:"/assets/raposa-festa.png"};
+const POSE_ESPELHADA={aponta:true};   // virada para apontar para os cabos
+const POSES_CLIQUE=["sacola","danca","joinha","festa"]; let cliqueI=0;
+if(PAINEL) Object.values(POSES).forEach(u=>{const i=new Image(); i.src=u;});
+let poseT=0;
+function idlePose(){return allOn()?"festa":"aponta";}
+function setPose(p,ms){
+  const im=$("#foxPose"); if(!im||!POSES[p]) return;
+  clearTimeout(poseT);
+  if(im.dataset.pose!==p){im.dataset.pose=p; im.src=POSES[p]; im.style.animation="none"; void im.offsetWidth; im.style.animation="";
+    $("#foxMirror").classList.toggle("flip",!!POSE_ESPELHADA[p]);}
+  if(ms) poseT=setTimeout(()=>setPose(idlePose()),ms);
+}
+// A raposa das tomadas fala quando está na tela; senão quem fala é a raposinha do canto.
+function foxSay(msg,pose,ms=2800){
+  const s=$("#foxSay"), r=s&&PAINEL?$("#fox").getBoundingClientRect():null;
+  if(r&&r.bottom>0&&r.top<innerHeight){
+    s.textContent=msg; s.classList.remove("show"); void s.offsetWidth; s.classList.add("show");
+    if(pose) setPose(pose,pose===idlePose()?0:ms);
+    hop($("#foxPose")); return;
+  }
+  assistSay(msg,pose,ms);
+}
+
+/* ---------- raposinha do canto: fala curtinho e, no clique, abre o chat ---------- */
+const assist=$("#assist"), assistBt=$("#assistBt"), assistImg=$("#assistImg"), chat=$("#chat");
+let assistT=0, assistPoseT=0;
+const ASSIST_IDLE="/assets/raposa-aponta.png";
+function assistPose(p,ms){
+  const u=(typeof POSES!=="undefined"&&POSES[p])||ASSIST_IDLE; clearTimeout(assistPoseT);
+  assistImg.src=u; if(ms) assistPoseT=setTimeout(()=>{assistImg.src=ASSIST_IDLE;},ms);
+}
+function assistSay(msg,pose,ms=3200){
+  if(!chat.hidden){ chatMsg("dela",msg); return; }
+  const s=$("#assistSay"); s.textContent=msg; s.classList.remove("show"); void s.offsetWidth; s.classList.add("show");
+  clearTimeout(assistT); assistT=setTimeout(()=>s.classList.remove("show"),Math.max(ms,3500));
+  if(pose) assistPose(pose,ms); hop(assistImg);
+}
+
+/* ---------- chat com a Pechinchinha: responde com as ofertas que chegaram (sem IA, tudo aqui na página) ---------- */
+const chMsgs=$("#chMsgs"), chIn=$("#chIn");
+let chatIniciado=false;
+function chatMsg(quem,txt,ofertas){
+  const m=document.createElement("div"); m.className="msg "+quem; m.textContent=txt;
+  (ofertas||[]).slice(0,4).forEach(d=>{
+    const a=document.createElement(d.link?"a":"div"); a.className="of";
+    if(d.link){a.href=d.link; a.target="_blank"; a.rel="noopener noreferrer";}
+    const v=d.now!=null?money(d.now):(d.deal||"");
+    a.innerHTML=(d.photo?`<img src="${esc(d.photo)}" alt="" onerror="this.remove()">`:"")+`<span><b>${esc(v||d.loja||"Oferta")}</b><small>${esc(d.title)}</small></span>`
+      +(d.off?`<em>-${d.off}%</em>`:"")+(d.coupon?`<em>${esc(d.coupon)}</em>`:"");
+    m.appendChild(a);
+  });
+  chMsgs.appendChild(m); chMsgs.scrollTop=chMsgs.scrollHeight;
+}
+const SUGESTOES=()=>[...(PAINEL?["Ligar tudo","Desligar tudo"]:[]),"Maior desconto","Cupons","Até R$ 100","Novidades"];
+function pintaSug(){ $("#chSug").innerHTML=SUGESTOES().map(s=>`<button type="button">${esc(s)}</button>`).join(""); }
+$("#chSug").addEventListener("click",e=>{const b=e.target.closest("button"); if(b) pergunta(b.textContent);});
+function abreChat(){
+  chat.hidden=false; assist.classList.add("aberto"); assistBt.setAttribute("aria-expanded","true"); assistBt.classList.remove("tem");
+  SOM.pop(); hop(assistImg);
+  if(!chatIniciado){ chatIniciado=true; pintaSug();
+    chatMsg("dela","Oi! Eu sou a Pechinchinha. Me diz o que você procura: um produto, uma loja, \"cupons\", \"maior desconto\" ou \"até 100\"."+(PAINEL?"\nTambém ligo e desligo as coisas: \"liga tudo\", \"desliga o túnel\"…":"")); }
+  setTimeout(()=>chIn.focus(),60);
+}
+function fechaChat(){ chat.hidden=true; assist.classList.remove("aberto"); assistBt.setAttribute("aria-expanded","false"); assistBt.focus(); }
+assistBt.addEventListener("click",()=>chat.hidden?abreChat():fechaChat());
+// no painel, enquanto a raposa grande das tomadas está na tela, a do canto se esconde (não ficam duas)
+if(PAINEL&&$("#fox")) new IntersectionObserver(es=>es.forEach(e=>assist.classList.toggle("some",e.isIntersecting)),{threshold:.35}).observe($("#fox"));
+$("#chX").addEventListener("click",fechaChat);
+addEventListener("keydown",e=>{ if(e.key==="Escape"&&!chat.hidden) fechaChat(); });
+$("#chForm").addEventListener("submit",e=>{e.preventDefault(); const t=chIn.value.trim(); if(!t) return; chIn.value=""; pergunta(t);});
+const PALAVRAS_VAZIAS=new Set("a o as os um uma de da do das dos e em no na nos nas pra para por com tem ter quero queria me mostra mostrar ver tem algum alguma oferta ofertas promo promocao promocoes preco barato barata qual quais ai aí".split(" "));
+function pergunta(txt){
+  chatMsg("sua",txt); SOM.clique();
+  const espera=document.createElement("div"); espera.className="msg dela digitando"; espera.textContent="digitando…";
+  chMsgs.appendChild(espera); chMsgs.scrollTop=chMsgs.scrollHeight;
+  setTimeout(()=>{ espera.remove(); responde(txt); },reduced?0:450);
+}
+function responde(txt){
+  const q=norm(txt), L=allList;
+  const comp=["coletor","servidor","tunel"].find(c=>q.includes(c));
+  if(PAINEL&&/\b(liga|ligar|ativa|sobe)\b/.test(q)&&!/deslig/.test(q)){
+    if(comp){ ligaUm(comp); return chatMsg("dela",`Ligando o ${NOMES[comp]}…`); }
+    if(/tudo|todos|geral/.test(q)){ ligaTudoChat(); return chatMsg("dela","Ligando tudo! Segura aí…"); }
+  }
+  if(PAINEL&&/deslig|desativa|para\b|parar/.test(q)){
+    if(comp){ desligaUm(comp); return chatMsg("dela",`Desligando o ${NOMES[comp]}.`); }
+    if(/tudo|todos|geral/.test(q)){ desligaTudoChat(); fechaChat(); return; }
+  }
+  if(/^(oi|ola|eai|e ai|bom dia|boa tarde|boa noite|hey|opa)\b/.test(q)) return chatMsg("dela","Oi! Tô de olho nos grupos. Quer ver o maior desconto ou os cupons de agora?");
+  if(/obrigad|valeu|vlw/.test(q)) return chatMsg("dela","Imagina! Pechincha boa não espera. 🦊");
+  if(/link|tunel/.test(q)&&PAINEL) return chatMsg("dela",tunnelUrl?"O link do túnel tá no cartão ao lado das tomadas. Clica em \"Copiar link\".":"O túnel tá desligado. Quer que eu ligue? É só dizer \"liga o túnel\".");
+  if(feedMsg==="off"||!L.length) return chatMsg("dela",feedMsg==="off"?(PAINEL?"O servidor tá desligado, então não vejo as ofertas. Diz \"liga o servidor\" que eu ligo.":"Tô fora do ar agora. Volta daqui a pouco!"):"Ainda não chegou nenhuma oferta. Assim que chegar, te mostro.");
+  let r, msg;
+  if(/maior desconto|melhor|mais barat|top/.test(q)){ r=[...L].filter(d=>d.off).sort((a,b)=>b.off-a.off); msg=r.length?`O maior desconto agora é de ${r[0].off}%:`:"Nenhuma oferta com desconto em % agora."; }
+  else if(/cupo|cupom|cupons|codigo/.test(q)){ r=L.filter(d=>d.coupon||d.deal); msg=r.length?`Achei ${r.length} ${r.length>1?"ofertas com cupom":"oferta com cupom"}:`:"Nenhum cupom agora."; }
+  else if(/ate\s*(r\$\s*)?(\d+)|menos de\s*(r\$\s*)?(\d+)/.test(q)){ const n=+(q.match(/(\d+)/)[1]); r=L.filter(d=>d.now!=null&&d.now<=n).sort((a,b)=>a.now-b.now); msg=r.length?`Até ${money(n)} tem ${r.length}:`:`Nada até ${money(n)} agora.`; }
+  else if(/novidade|ultima|recente|chegou|novo/.test(q)){ r=L.slice(0,4); msg="As últimas que chegaram:"; }
+  else {
+    const termos=q.replace(/[^\p{L}\d ]/gu," ").split(/\s+/).filter(w=>w.length>1&&!PALAVRAS_VAZIAS.has(w));
+    if(!termos.length) return chatMsg("dela","Me fala um produto ou uma loja, tipo \"tênis\" ou \"Amazon\".");
+    r=L.filter(d=>{const h=norm([d.title,d.tag,d.loja,d.group,d.coupon,d.deal].join(" ")); return termos.every(t=>h.includes(t));});
+    if(!r.length) r=L.filter(d=>{const h=norm([d.title,d.tag,d.loja].join(" ")); return termos.some(t=>h.includes(t));});
+    msg=r.length?`Achei ${r.length>4?"essas (e mais "+(r.length-4)+" na lista)":r.length>1?"essas":"essa"}:`:`Não achei "${txt}" nas ofertas de agora. Eu aviso quando chegar!`;
+  }
+  chatMsg("dela",msg,r);
+  if(r&&r.length) assistPose("sacola",2500);
+}
+
+/* ---------- tomadas: régua. Arraste o plugue até a tomada da mesma cor; puxe de volta para desligar ---------- */
+const NOMES={coletor:"coletor",servidor:"servidor",tunel:"túnel"};
+const CORES={coletor:"#ff7a1a",servidor:"#b77dff",tunel:"#ffc93c"};
+const COR_NOME={coletor:"laranja",servidor:"roxo",tunel:"amarelo"};
+const FALAS={coletor:"Coletor ligado! Tô de olho nos grupos.",servidor:"Servidor no ar. As ofertas já têm pra onde ir.",tunel:"Túnel aberto! O link tá aqui do lado."};
+// (x,y) do plugue = ponta dos pinos (esquerda), no meio da altura. O cabo sai pela direita.
+// PL0/PT0: tamanho do plugue no CSS. Em tela estreita o plugue encolhe (S) pra caber no palco.
+const PL0=196, PT0=108, PEGA=50;
+let S=1, PL=PL0, PT=PT0, SNAP=130, IMA=160;
+const tomStage=$("#tomStage"), cables=$("#cables"), plugs={};
+let SW=0, SH=0, plugsReady=false;
+const svgEl=(t,a)=>{const e=document.createElementNS("http://www.w3.org/2000/svg",t); for(const k in a) e.setAttribute(k,a[k]); return e;};
+function backOut(k){const s=1.4; return 1+(s+1)*Math.pow(k-1,3)+s*Math.pow(k-1,2);}
+function snapPos(c){return {x:c.sock.x-8, y:c.sock.y};}
+// Pontos de controle do cabo são molas: seguem o alvo com atraso, então o cabo balança e quica.
+const MOLA=.09, ATRITO=.8, PESO=.9;
+function alvoCabo(c){
+  const a=c.anchor, bx=c.x+PL-8, by=c.y;
+  const sx=Math.max(100,(a.x-bx)*.55+80), sy=Math.max(140,(a.y-by)*.6);
+  return [{x:a.x,y:a.y-sy},{x:bx+sx,y:by+40}];
+}
+// etiqueta do cabo: fica logo à direita do plugue, em cima do cabo, sem passar da borda do palco
+function posInfo(c){
+  if(!c.info) return;
+  const w=c.info.offsetWidth||220, x=clamp(c.x+PL+18,8,SW-w-12), y=clamp(c.y-PT/2-22,6,SH-40);
+  c.info.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+}
+function infoCabos(){
+  if(!PAINEL) return;
+  const n=allList.length, ult=allList[0];
+  const grupos=new Set(allList.map(d=>d.group).filter(Boolean)).size;
+  const txt={
+    coletor:on=>on?`<b>Coletor</b><span>${grupos||"–"} ${grupos===1?"grupo":"grupos"}${ult&&relTime(ult.date)?" · última "+relTime(ult.date):""}</span>`:`<b>Coletor</b><span>desligado · não está lendo os grupos</span>`,
+    servidor:on=>on?`<b>Servidor</b><span>${n} ofertas no ar · porta 8000</span>`:`<b>Servidor</b><span>desligado · a página fica sem ofertas</span>`,
+    tunel:on=>on?(tunnelUrl?`<b>Túnel</b><span>link público ativo</span>`:`<b>Túnel</b><span>gerando o link…</span>`):`<b>Túnel</b><span>desligado · sem link público</span>`
+  };
+  Object.values(plugs).forEach(c=>{ if(!c.info) return;
+    const on=!!state[c.name];
+    const h=c.pending?`<b>${NOMES[c.name][0].toUpperCase()+NOMES[c.name].slice(1)}</b><span>ligando…</span>`
+      :c.stopping?`<b>${NOMES[c.name][0].toUpperCase()+NOMES[c.name].slice(1)}</b><span>desligando…</span>`:txt[c.name](on);
+    const html=`<i></i>${h}`;
+    if(c.info.dataset.h!==html){c.info.dataset.h=html; c.info.innerHTML=html; posInfo(c);}
+    c.info.classList.toggle("on",on); c.info.classList.toggle("off",!on);
+  });
+}
+function drawPlug(c){
+  posInfo(c);
+  c.el.style.transform=`translate(${c.x.toFixed(1)}px,${(c.y-PT0/2).toFixed(1)}px) rotate(${(c.tilt||0).toFixed(2)}deg) scale(${S})`;
+  if(!c.m){c.m=alvoCabo(c).map(q=>({x:q.x,y:q.y,vx:0,vy:0}));}
+  const a=c.anchor, bx=c.x+PL-8, by=c.y, m=c.m;
+  const d=`M${a.x},${a.y} C${m[0].x.toFixed(1)},${m[0].y.toFixed(1)} ${m[1].x.toFixed(1)},${m[1].y.toFixed(1)} ${bx.toFixed(1)},${by.toFixed(1)}`;
+  c.rope.setAttribute("d",d); c.shine.setAttribute("d",d); c.volt.setAttribute("d",d);
+  acorda();
+}
+let fisRaf=0;
+function acorda(){ if(!fisRaf&&!reduced) fisRaf=requestAnimationFrame(fisica); }
+function fisica(){
+  fisRaf=0; let mexendo=false;
+  Object.values(plugs).forEach(c=>{
+    if(!c.m) return;
+    const alvo=alvoCabo(c);
+    c.m.forEach((q,i)=>{
+      q.vx=(q.vx+(alvo[i].x-q.x)*MOLA)*ATRITO; q.vy=(q.vy+(alvo[i].y-q.y)*MOLA+PESO*(i===1?1:.4))*ATRITO;
+      q.x+=q.vx; q.y+=q.vy;
+      if(Math.abs(q.vx)+Math.abs(q.vy)>.05||Math.hypot(alvo[i].x-q.x,alvo[i].y-q.y)>12) mexendo=true;
+    });
+    // o plugue inclina conforme a velocidade e volta reto
+    const vx=c.x-(c.lx??c.x), vy=c.y-(c.ly??c.y); c.lx=c.x; c.ly=c.y;
+    const alvoT=c.plugged&&!c.dragging?0:clamp(vy*1.2-vx*.3,-18,18);
+    c.vt=((c.vt||0)+(alvoT-(c.tilt||0))*.18)*.78; c.tilt=(c.tilt||0)+c.vt;
+    if(Math.abs(c.vt)>.02||Math.abs(c.tilt)>.1||c.dragging) mexendo=true;
+    const bx=c.x+PL-8, by=c.y, a=c.anchor, m=c.m;
+    const d=`M${a.x},${a.y} C${m[0].x.toFixed(1)},${m[0].y.toFixed(1)} ${m[1].x.toFixed(1)},${m[1].y.toFixed(1)} ${bx.toFixed(1)},${by.toFixed(1)}`;
+    c.rope.setAttribute("d",d); c.shine.setAttribute("d",d); c.volt.setAttribute("d",d);
+    c.el.style.transform=`translate(${c.x.toFixed(1)}px,${(c.y-PT0/2).toFixed(1)}px) rotate(${c.tilt.toFixed(2)}deg) scale(${S})`;
+    posInfo(c);
+  });
+  if(mexendo) fisRaf=requestAnimationFrame(fisica);
+}
+// tranco: dá um empurrão no cabo (ao encaixar ou soltar)
+function tranco(c,f){ if(!c.m) return; c.m.forEach((q,i)=>{q.vy+=f*(i?1:.5); q.vx-=f*.4;}); acorda(); }
+function paintPlug(c){
+  const on=c.plugged&&state[c.name];
+  c.col.classList.toggle("on",on); c.col.classList.toggle("wait",!!c.pending);
+  c.g.classList.toggle("on",on); c.el.classList.toggle("in",c.plugged);
+  c.lbl.textContent=c.pending?"ligando…":c.stopping?"desligando…":on?"ligado":"desligado";
+  infoCabos();
+}
+function layoutPlugs(){
+  const sr=tomStage.getBoundingClientRect(); if(!sr.width) return;
+  SW=sr.width; SH=sr.height; cables.setAttribute("viewBox",`0 0 ${SW} ${SH}`);
+  // o plugue acompanha o tamanho da tomada (que encolhe em tela baixa)
+  const sockW=(Object.values(plugs)[0]||{}).sockEl?.offsetWidth||170;
+  S=SW<600?.6:clamp(sockW/160,.62,1); PL=PL0*S; PT=PT0*S; SNAP=130*S; IMA=160*S;
+  Object.values(plugs).forEach(c=>{
+    const s=c.sockEl.getBoundingClientRect();
+    c.sock={x:s.left+s.width/2-sr.left, y:s.top+s.height/2-sr.top};
+    c.rest={x:Math.min(c.sock.x+clamp((SW-c.sock.x)*.42,180,560),SW-PL-16), y:c.sock.y};
+    c.anchor={x:SW-60+(c.i-1)*26, y:SH+40};
+    if(!c.dragging&&!c.anim){const t=c.plugged?snapPos(c):c.rest; c.x=t.x; c.y=t.y;}
+    drawPlug(c);
+  });
+}
+// queda: o plugue solta da tomada e cai até o chão do palco, quicando
+function quica(k){const n=7.5625,d=2.75; if(k<1/d) return n*k*k; if(k<2/d) return n*(k-=1.5/d)*k+.75; if(k<2.5/d) return n*(k-=2.25/d)*k+.9375; return n*(k-=2.625/d)*k+.984375;}
+function cai(c,dur=900){
+  // os quiques da curva caem em ~36%, 73% e 91% da duração
+  [[.364,1],[.727,.45],[.909,.2]].forEach(([k,v])=>setTimeout(()=>SOM.quique(v),dur*k));
+  return new Promise(res=>{
+    const sx=c.x, sy=c.y, tx=clamp(c.sock.x+PL*.6+c.i*(PL+30)+Math.random()*30,0,SW-PL), ty=SH-PT/2-8, t0=performance.now(); c.anim=true;
+    const step=now=>{const k=Math.min(1,(now-t0)/dur);
+      c.x=lerp(sx,tx,1-Math.pow(1-k,2)); c.y=lerp(sy,ty,reduced?1:quica(k)); drawPlug(c);
+      if(k<1&&!reduced) requestAnimationFrame(step); else {c.anim=false; res();}};
+    requestAnimationFrame(step);
+  });
+}
+function animateTo(c,t,dur,done){
+  const sx=c.x, sy=c.y, t0=performance.now(); c.anim=true;
+  const step=now=>{const k=Math.min(1,(now-t0)/dur), e=reduced?1:backOut(k);
+    c.x=lerp(sx,t.x,e); c.y=lerp(sy,t.y,e); drawPlug(c);
+    if(k<1&&!reduced) requestAnimationFrame(step); else {c.anim=false; done&&done();}};
+  requestAnimationFrame(step);
+}
+function sparks(c){
+  for(let i=0;i<16;i++){const s=document.createElement("span"); s.className="spark"; s.style.setProperty("--c",CORES[c.name]);
+    const a=Math.random()*Math.PI*2, r=40+Math.random()*70; s.style.left=(c.sock.x+50)+"px"; s.style.top=c.sock.y+"px";
+    s.style.setProperty("--dx",(Math.cos(a)*r).toFixed(0)+"px"); s.style.setProperty("--dy",(Math.sin(a)*r).toFixed(0)+"px");
+    tomStage.appendChild(s); setTimeout(()=>s.remove(),750);}
+}
+async function plugIn(c){
+  c.plugged=true; paintPlug(c);
+  animateTo(c,snapPos(c),360,()=>{sparks(c); tranco(c,-14); SOM.plug(); SOM.faisca();});
+  if(state[c.name]) return;
+  c.pending=true; paintPlug(c); foxSay(`Ligando o ${NOMES[c.name]}…`);
+  try{await post("/api/start/"+c.name);}catch(e){}
+  const t0=Date.now(); while(Date.now()-t0<15000){await sleep(800); await refreshStatus(); if(state[c.name]) break;}
+  c.pending=false;
+  if(state[c.name]) allOn()?foxSay("Tudo ligado. Agora é comigo.","danca",3200):foxSay(FALAS[c.name],"joinha");
+  else {foxSay(`Opa, o ${NOMES[c.name]} não ligou. Tenta de novo?`,"pensa",4000); toast(`Não consegui ligar o ${NOMES[c.name]}`,true); unplug(c,false);}
+  paintPlug(c);
+}
+async function unplug(c,stop=true){
+  c.plugged=false; paintPlug(c); tranco(c,10); SOM.solta();
+  animateTo(c,c.rest,560);
+  if(stop&&state[c.name]){
+    c.stopping=true; paintPlug(c);
+    try{await post("/api/stop/"+c.name);}catch(e){}
+    const t0=Date.now(); while(Date.now()-t0<8000){await sleep(600); await refreshStatus(); if(!state[c.name]) break;}
+    c.stopping=false; paintPlug(c); foxSay(`Desliguei o ${NOMES[c.name]}.`,"pensa");
+  }
+}
+const ocupado=c=>c.pending||c.stopping||c.anim;
+let ligaTudoChat=()=>{}, desligaTudoChat=()=>{};
+function ligaUm(n){ const c=plugs[n]; if(!c||ocupado(c)||state[n]) return; plugIn(c); }
+function desligaUm(n){ const c=plugs[n]; if(!c||ocupado(c)||!c.plugged) return; unplug(c); }
+function toggle(c){ if(ocupado(c)) return; c.plugged?unplug(c):plugIn(c); }
+function initPlugs(){
+  $$(".plug").forEach((el,i)=>{
+    const name=el.dataset.c, col=$(`.slot[data-c="${name}"]`), cor=CORES[name];
+    el.style.setProperty("--c",cor); col.style.setProperty("--c",cor);
+    const g=svgEl("g",{}); g.style.setProperty("--c",cor);
+    const rope=svgEl("path",{class:"rope"}), shine=svgEl("path",{class:"shine"}), volt=svgEl("path",{class:"volt"});
+    g.append(rope,shine,volt); cables.appendChild(g);
+    const info=document.createElement("div"); info.className="cabo-info"; info.style.setProperty("--c",cor); info.setAttribute("aria-hidden","true");
+    tomStage.appendChild(info);
+    plugs[name]={name,el,col,i,g,rope,shine,volt,info,sockEl:col.querySelector(".sock"),lbl:col.querySelector(".lbl span"),
+      x:0,y:0,plugged:false,dragging:false,anim:false,pending:false,stopping:false};
+    el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault(); toggle(plugs[name]);}});
+  });
+  // Pegar: vale clicar no plugue ou perto dele (folga de PEGA px).
+  const pega=(x,y)=>{let best=null, bd=PEGA;
+    Object.values(plugs).forEach(c=>{ if(ocupado(c)) return;
+      const dx=Math.max(c.x-x,0,x-(c.x+PL)), dy=Math.max(c.y-PT/2-y,0,y-(c.y+PT/2)), d=Math.hypot(dx,dy);
+      if(d<=bd){bd=d; best=c;}});
+    return best;};
+  let ativo=null, off=null, moved=0, was=false;
+  const xy=e=>{const r=tomStage.getBoundingClientRect(); return {x:e.clientX-r.left, y:e.clientY-r.top};};
+  const fim=(soltou=true)=>{
+    const c=ativo; if(!c) return; ativo=null;
+    c.dragging=false; c.el.classList.remove("drag"); Object.values(plugs).forEach(o=>o.col.classList.remove("near"));
+    if(!soltou) return;
+    if(moved<6){ was?unplug(c):plugIn(c); return; }      // clique sem arrastar também liga/desliga
+    const sp=snapPos(c);
+    if(Math.hypot(c.x-sp.x,c.y-sp.y)<SNAP){ plugIn(c); return; }
+    const outro=Object.values(plugs).find(o=>o!==c&&Math.hypot(c.x-snapPos(o).x,c.y-snapPos(o).y)<SNAP);
+    if(outro){ outro.col.classList.remove("nope"); void outro.col.offsetWidth; outro.col.classList.add("nope"); SOM.erro();
+      foxSay(`Essa não! O cabo ${COR_NOME[c.name]} vai na tomada ${COR_NOME[c.name]}.`,"pensa"); }
+    unplug(c,was);
+  };
+  tomStage.addEventListener("pointerdown",e=>{
+    const p=xy(e), c=pega(p.x,p.y); if(!c) return;
+    e.preventDefault(); tomStage.setPointerCapture(e.pointerId); c.el.focus({preventScroll:true});
+    ativo=c; was=c.plugged; moved=0; off={x:c.x-p.x, y:c.y-p.y}; c.dragging=true; c.el.classList.add("drag");
+  });
+  tomStage.addEventListener("pointermove",e=>{
+    const p=xy(e);
+    if(!ativo){ tomStage.style.cursor=pega(p.x,p.y)?"grab":"";
+      Object.values(plugs).forEach(c=>{ if(!c.m) return; c.m.forEach(q=>{ if(Math.hypot(q.x-p.x,q.y-p.y)<90){q.vx+=e.movementX*.25; q.vy+=e.movementY*.25; acorda();}}); });
+      return; }
+    const c=ativo, nx=clamp(p.x+off.x,0,SW-PL), ny=clamp(p.y+off.y,PT/2,SH-PT/2);
+    moved+=Math.abs(nx-c.x)+Math.abs(ny-c.y); c.x=nx; c.y=ny;
+    if(was&&moved>6&&c.plugged){c.plugged=false; paintPlug(c);}
+    const sp=snapPos(c), d=Math.hypot(c.x-sp.x,c.y-sp.y);
+    c.col.classList.toggle("near",d<IMA);
+    drawPlug(c);
+    if(!was&&moved>6&&d<IMA){ fim(false); plugIn(c); }   // ímã: chegou perto, a tomada puxa
+  });
+  tomStage.addEventListener("pointerup",()=>fim());
+  tomStage.addEventListener("pointercancel",()=>fim(false));
+  layoutPlugs();
+  new ResizeObserver(layoutPlugs).observe(tomStage);
+}
+// O estado real manda: processo que caiu solta o plugue; processo já ligado aparece plugado.
+function syncPlugs(){
+  Object.values(plugs).forEach(c=>{
+    if(c.dragging||ocupado(c)||desligando){paintPlug(c); return;}   // no meio do "desligar tudo" não replugar
+    const on=state[c.name];
+    if(!plugsReady){c.plugged=on; if(c.sock){const t=on?snapPos(c):c.rest; c.x=t.x; c.y=t.y; drawPlug(c);}}
+    else if(on&&!c.plugged){c.plugged=true; animateTo(c,snapPos(c),420,()=>sparks(c));}
+    else if(!on&&c.plugged){c.plugged=false; animateTo(c,c.rest,560); foxSay(`Ih, o ${NOMES[c.name]} caiu. Liga de novo?`,"pensa",5000);}
+    paintPlug(c);
+  });
+  if(!plugsReady){plugsReady=true; if(allOn()) foxSay("Tudo ligado. Agora é comigo.","festa");}
+}
+if(PAINEL){
+  initPlugs();
+  const goTomadas=()=>$("#tomadas").scrollIntoView({behavior:reduced?"auto":"smooth",block:"start"});
+  $("#cta").addEventListener("click",goTomadas);
+  $$(".st").forEach(b=>b.addEventListener("click",goTomadas));
+  $("#copy").addEventListener("click",async()=>{
+    try{await navigator.clipboard.writeText(tunnelUrl); toast("Link copiado"); foxSay("Link copiado! Manda pro Muse.","joinha");}
+    catch(err){prompt("Copie o link:",tunnelUrl);}
+  });
+  // Mostrar/esconder o link do túnel (copiar funciona igual nos dois modos)
+  const olho=$("#olho");
+  const pintaOlho=()=>{olho.textContent=linkVisivel?"Esconder":"Mostrar"; olho.setAttribute("aria-pressed",linkVisivel);};
+  pintaOlho();
+  olho.addEventListener("click",()=>{linkVisivel=!linkVisivel; localStorage.setItem("pechincha.link",linkVisivel?"1":"0"); pintaOlho(); refreshStatus();});
+  // Alavanca geral: puxou pra baixo (passando de 60%) desliga tudo com o apagão; empurrou pra cima liga tudo.
+  const AL=52;   // curso da bola, em px, do centro até cada ponta
+  const alv=$("#alavanca"), bola=$("#alBola"), haste=$("#alHaste");
+  function desenhaAlavanca(y){   // y: -AL (cima, ligado) até +AL (baixo, desligado)
+    bola.style.transform=`translateY(${y}px)`;
+    haste.style.height=Math.abs(y)+"px"; haste.style.marginTop=(y<0?y:0)+"px";
+  }
+  function poeAlavanca(on){
+    alv.classList.toggle("on",on); alv.classList.toggle("off",!on); alv.setAttribute("aria-checked",on);
+    // "Tudo no ar" só quando os três estão ligados; com um ou dois, diz que é parte.
+    $("#alTit").textContent=on?(allOn()?"Tudo no ar":"Parte ligada"):"Tudo desligado";
+    $("#alSub").textContent=on?"Puxe a alavanca pra baixo pra desligar tudo.":"Empurre a alavanca pra cima pra ligar tudo de uma vez.";
+    if(!alavancaPuxando) desenhaAlavanca(on?-AL:AL);
+  }
+  async function desligarTudo(){
+    desligando=true; alv.classList.add("tranco"); setTimeout(()=>alv.classList.remove("tranco"),400); SOM.alavanca();
+    foxSay("Apagando as luzes…","pensa",6000);
+    // 1) os cabos soltam da tomada um a um e caem no chão, quicando
+    const ligados=Object.values(plugs).filter(c=>c.plugged||state[c.name]);
+    const quedas=ligados.map((c,i)=>sleep(i*240).then(()=>{
+      c.plugged=false; paintPlug(c); sparks(c); tranco(c,18); SOM.solta(); SOM.faisca(); return cai(c);}));
+    await Promise.all(quedas);
+    await sleep(500);
+    // 2) as luzes piscam e apagam; enquanto isso desliga de verdade
+    const ap=$("#apagao"); ap.classList.add("on"); SOM.apagao();
+    try{await post("/api/stop");}catch(e){}
+    for(let i=0;i<12&&(state.coletor||state.servidor||state.tunel);i++){await sleep(500); await refreshStatus();}
+    await sleep(1400);
+    // 3) ainda no escuro, volta pro início da página; aí as luzes voltam devagar e os cabos se recolhem
+    document.documentElement.style.scrollBehavior="auto"; scrollTo(0,0); document.documentElement.style.scrollBehavior="";
+    ap.classList.remove("on");
+    Object.values(plugs).forEach((c,i)=>setTimeout(()=>{ if(!c.plugged) animateTo(c,c.rest,900); },900+i*150));
+    await refreshStatus(); desligando=false; poeAlavanca(state.coletor||state.servidor||state.tunel);
+    foxSay("Tudo desligado. Quando quiser, é só subir a alavanca.","pensa",5000);
+  }
+  async function ligarTudo(){
+    desligando=true; alv.classList.add("tranco"); setTimeout(()=>alv.classList.remove("tranco"),400); SOM.alavanca();
+    foxSay("Ligando tudo! Segura aí…","joinha",6000);
+    SOM.ligaTudo();
+    try{await post("/api/start");}catch(e){}
+    for(let i=0;i<30&&!allOn();i++){await sleep(800); await refreshStatus();}
+    desligando=false; poeAlavanca(state.coletor||state.servidor||state.tunel);
+    allOn()?foxSay("Tudo ligado. Agora é comigo.","danca",3500):foxSay("Nem tudo ligou. Confere os cabos?","pensa",4000);
+  }
+  let y0=0, yIni=0;
+  alv.addEventListener("pointerdown",e=>{
+    if(desligando) return; e.preventDefault(); alv.setPointerCapture(e.pointerId); alv.focus({preventScroll:true});
+    alavancaPuxando=true; alv.classList.add("puxando"); y0=e.clientY; yIni=alv.classList.contains("on")?-AL:AL;
+  });
+  alv.addEventListener("pointermove",e=>{ if(!alavancaPuxando) return; desenhaAlavanca(clamp(yIni+e.clientY-y0,-AL,AL)); });
+  const soltaAlavanca=e=>{
+    if(!alavancaPuxando) return; alavancaPuxando=false; alv.classList.remove("puxando");
+    const y=clamp(yIni+(e?e.clientY-y0:0),-AL,AL), estavaOn=alv.classList.contains("on");
+    if(estavaOn&&y>AL*.2){ desenhaAlavanca(AL); poeAlavanca(false); desligarTudo(); }
+    else if(!estavaOn&&y<-AL*.2){ desenhaAlavanca(-AL); poeAlavanca(true); ligarTudo(); }
+    else desenhaAlavanca(estavaOn?-AL:AL);   // não puxou o bastante: volta
+  };
+  alv.addEventListener("pointerup",soltaAlavanca); alv.addEventListener("pointercancel",()=>soltaAlavanca(null));
+  alv.addEventListener("keydown",e=>{ if((e.key==="Enter"||e.key===" ")&&!desligando){ e.preventDefault();
+    if(alv.classList.contains("on")){poeAlavanca(false); desligarTudo();} else {poeAlavanca(true); ligarTudo();} } });
+  poeAlavanca(false);
+  // o chat usa a mesma alavanca: "liga tudo" sobe, "desliga tudo" desce com o apagão
+  ligaTudoChat=()=>{ if(desligando||allOn()) return; poeAlavanca(true); ligarTudo(); };
+  desligaTudoChat=()=>{ if(desligando) return; poeAlavanca(false); desligarTudo(); };
+  // Buscar o que passou: reinicia só o coletor (o túnel e o link não mudam). Ao ligar, ele busca no grupo
+  // tudo que chegou desde a última mensagem salva.
+  $("#buscar").addEventListener("click",async()=>{
+    const b=$("#buscar"); b.disabled=true; b.textContent="Buscando…";
+    const antes=seenCards.size;
+    try{
+      if(state.coletor){ await post("/api/stop/coletor"); for(let i=0;i<10&&state.coletor;i++){await sleep(500); await refreshStatus();} }
+      await post("/api/start/coletor");
+      for(let i=0;i<20&&!state.coletor;i++){await sleep(700); await refreshStatus();}
+      for(let i=0;i<12;i++){await sleep(2000); await refreshAlerts(); if(seenCards.size>antes&&i>=3) break;}
+      const novas=seenCards.size-antes;
+      toast(novas>0?`${novas} promoção(ões) que tinham passado chegaram`:"Nada novo: você não perdeu nada");
+      if(novas>0) foxSay(`Achei ${novas} que tinham passado!`,"sacola",4000);
+    }catch(e){ toast("Não consegui buscar agora",true); }
+    b.disabled=false; b.textContent="↻ Buscar o que passou";
+  });
+  const fi=$("#foxPose"); if(fi) fi.addEventListener("click",()=>foxSay(FRASES[fraseI++%FRASES.length],POSES_CLIQUE[cliqueI++%POSES_CLIQUE.length]));
+}
+
+measureCard(); measure(); cur=target; render(cur);
+refreshAlerts(); setInterval(refreshAlerts,PAINEL?5000:10000);
+if(PAINEL){refreshStatus(); setInterval(refreshStatus,3000);}
+</script>
+</body>
+</html>
