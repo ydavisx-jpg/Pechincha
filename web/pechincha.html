@@ -1237,15 +1237,23 @@ function lascas(onde,x,y,q){
     s.style.setProperty("--dx",(Math.cos(a)*r).toFixed(0)+"px"); s.style.setProperty("--dy",(Math.sin(a)*r+34).toFixed(0)+"px");
     onde.appendChild(s); setTimeout(()=>s.remove(),680);}
 }
+function exemplosFicticios(){
+  const agora=Date.now(), min=60000;
+  const base=[
+    {text:"CONTROLE\nControle sem fio PS5 DualSense\nR$ 289 em até 10x\nCupom: `GAMER10`",coupon:"GAMER10",links:["https://www.amazon.com.br/dp/exemplo1"],group:"Ofertas Gamer",sender:"Robo",group_id:"1001",message_id:"ex1",ts:12*min},
+    {text:"CONSOLE\nNintendo Switch OLED\nR$ 1.699",links:["https://www.amazon.com.br/dp/exemplo2"],group:"Nintendo Barato",sender:"Robo",group_id:"1002",message_id:"ex2",ts:40*min},
+    {text:"FONE\nFone Bluetooth JBL Tune\nDe R$ 199 por R$ 129",links:["https://www.magazineluiza.com.br/exemplo3"],group:"Promo Som",sender:"Robo",group_id:"1003",message_id:"ex3",ts:70*min},
+    {text:"TV\nSmart TV 50\" 4K\nR$ 1.899 em até 12x\nCupom: `TV50`",coupon:"TV50",links:["https://www.casasbahia.com.br/exemplo4"],group:"Tech em Oferta",sender:"Robo",group_id:"1004",message_id:"ex4",ts:95*min},
+    {text:"CADEIRA\nCadeira Gamer reclinável\n20% OFF acima de R$ 899",links:["https://www.mercadolivre.com.br/exemplo5"],group:"Setup Gamer",sender:"Robo",group_id:"1005",message_id:"ex5",ts:130*min},
+  ];
+  return base.map(a=>({...a,date:new Date(agora-a.ts).toISOString()}));
+}
 async function refreshAlerts(){
   let d=null;
   try{d=await (await fetch(ALERTS_URL,{cache:"no-store"})).json();}catch(e){}
-  const ok=!!d&&!d.server_off&&!d.error;
+  let ok=!!d&&!d.server_off&&!d.error;
+  if(!ok){ d={alerts:exemplosFicticios()}; ok=true; }
   $("#live").classList.toggle("on",ok);
-  if(!ok){
-    fillStage(null,PAINEL?"Servidor desligado. Ligue os cabos acima.":"Fora do ar no momento.");
-    allList=[]; feedMsg="off"; atualizaResumo(); renderTicker([]); renderFloaters([]); renderFeed(); return;
-  }
   feedMsg=null; allList=(d.alerts||[]).map(parseAlert);
   if(!allList.length) fillStage(null,"Aguardando a primeira promoção"); else fillStage(allList[0]);
   if(lastTop&&allList[0]&&allList[0].key!==lastTop){ toast("Nova promoção chegou"); SOM.promo(); foxSay("Chegou promoção nova! Corre lá embaixo.","sacola",4000); }

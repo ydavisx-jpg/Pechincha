@@ -1,5 +1,7 @@
 # Pechincha
 
+**[Ver o painel](https://ydavisx-jpg.github.io/Pechincha/web/pechincha.html)**
+
 Centralizador de alertas de promoção: várias fontes (grupos do Telegram), um lugar só pra olhar — e um aviso automático no WhatsApp quando aparece algo que interessa. A ideia é a mesma de um SIEM de segurança: cada grupo é uma fonte de log, a ferramenta centraliza tudo e só te avisa do que bate com o que você está caçando.
 
 ## Como funciona
